@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GTA: Christmas Edition</title>
+
+    <link rel="stylesheet" href="./css/style.css">
+
+    <script async src="https://unpkg.com/es-module-shims@1.10.0/dist/es-module-shims.js"></script>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.169.0/build/three.module.js"
+        }
+    }
+    </script>
+</head>
+<body>
+
+    <div id="hud">
+        <h1>GTA: Christmas Edition</h1>
+
+        <div id="stats">
+            <p>Cheer: <span id="cheer">0</span></p>
+            <p>Gifts: <span id="gifts">0</span></p>
+            <p>Level: <span id="level">1</span></p>
+        </div>
+
+        <div id="mission">
+            <h2>Mission</h2>
+            <p id="missionText">
+                Collect 5 missing presents.
+            </p>
+        </div>
+    </div>
+
+    <script type="module" src="./js/main.js"></script>
+
+</body>
+</html>
