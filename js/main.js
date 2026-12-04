@@ -1,28 +1,36 @@
 import * as THREE from "three";
 
-// --------------------
-// Scene Setup
-// --------------------
+import { Player } from "./player.js";
+import { World } from "./map.js";
+import { CollectibleManager } from "./collectibles.js";
+import { VehicleManager } from "./vehicles.js";
+import { MissionManager } from "./missions.js";
+import { UIManager } from "./ui.js";
+import { AudioManager } from "./audio.js";
+
+// =====================================
+// Scene
+// =====================================
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xb8e6ff);
 
-// --------------------
+// =====================================
 // Camera
-// --------------------
+// =====================================
 
 const camera = new THREE.PerspectiveCamera(
     75,
     window.innerWidth / window.innerHeight,
     0.1,
-    1000
+    2000
 );
 
 camera.position.set(0, 8, 12);
 
-// --------------------
+// =====================================
 // Renderer
-// --------------------
+// =====================================
 
 const renderer = new THREE.WebGLRenderer({
     antialias: true
@@ -39,9 +47,9 @@ document.body.appendChild(
     renderer.domElement
 );
 
-// --------------------
+// =====================================
 // Lighting
-// --------------------
+// =====================================
 
 const ambientLight = new THREE.AmbientLight(
     0xffffff,
@@ -52,178 +60,190 @@ scene.add(ambientLight);
 
 const sunLight = new THREE.DirectionalLight(
     0xffffff,
-    1.5
+    1.8
 );
 
 sunLight.position.set(
     20,
-    30,
+    40,
     20
 );
 
+sunLight.castShadow = true;
+
 scene.add(sunLight);
 
-// --------------------
-// Ground
-// --------------------
+// =====================================
+// Game Systems
+// =====================================
 
-const groundGeometry = new THREE.PlaneGeometry(
-    200,
-    200
+const world = new World(scene);
+
+const player = new Player(scene);
+
+const collectibles =
+    new CollectibleManager(scene);
+
+const vehicles =
+    new VehicleManager(scene);
+
+const missions =
+    new MissionManager();
+
+const ui =
+    new UIManager();
+
+const audio =
+    new AudioManager(camera);
+
+// =====================================
+// Game State
+// =====================================
+
+const gameState = {
+
+    cheer: 0,
+
+    giftsCollected: 0,
+
+    currentLevel: 1,
+
+    currentMission:
+        "Collect 5 missing presents.",
+
+    paused: false
+};
+
+// =====================================
+// Resize
+// =====================================
+
+window.addEventListener(
+    "resize",
+    () => {
+
+        camera.aspect =
+            window.innerWidth /
+            window.innerHeight;
+
+        camera.updateProjectionMatrix();
+
+        renderer.setSize(
+            window.innerWidth,
+            window.innerHeight
+        );
+
+    }
 );
 
-const groundMaterial = new THREE.MeshStandardMaterial({
-    color: 0xffffff
-});
+// =====================================
+// Camera Follow
+// =====================================
 
-const ground = new THREE.Mesh(
-    groundGeometry,
-    groundMaterial
-);
+function updateCamera() {
 
-ground.rotation.x = -Math.PI / 2;
+    const playerPos =
+        player.getPosition();
 
-scene.add(ground);
+    camera.position.x =
+        playerPos.x;
 
-// --------------------
-// Roads
-// --------------------
+    camera.position.z =
+        playerPos.z + 12;
 
-function createRoad(x, z, width, length) {
+    camera.position.y =
+        playerPos.y + 8;
 
-    const road = new THREE.Mesh(
-        new THREE.BoxGeometry(width, 0.1, length),
-        new THREE.MeshStandardMaterial({
-            color: 0x444444
-        })
+    camera.lookAt(
+        playerPos.x,
+        playerPos.y,
+        playerPos.z
+    );
+}
+
+// =====================================
+// Update Loop
+// =====================================
+
+function update() {
+
+    player.update();
+
+    collectibles.update(
+        player,
+        gameState
     );
 
-    road.position.set(x, 0.05, z);
-
-    scene.add(road);
-}
-
-createRoad(0, 0, 8, 100);
-createRoad(0, 0, 100, 8);
-
-// --------------------
-// Houses
-// --------------------
-
-function createHouse(x, z) {
-
-    const house = new THREE.Mesh(
-        new THREE.BoxGeometry(6, 5, 6),
-        new THREE.MeshStandardMaterial({
-            color: Math.random() * 0xffffff
-        })
+    vehicles.update(
+        player
     );
 
-    house.position.set(x, 2.5, z);
-
-    scene.add(house);
-}
-
-for (let i = -30; i <= 30; i += 15) {
-
-    createHouse(i, 18);
-    createHouse(i, -18);
-}
-
-// --------------------
-// Christmas Tree
-// --------------------
-
-const trunk = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.5, 0.5, 3),
-    new THREE.MeshStandardMaterial({
-        color: 0x6b4423
-    })
-);
-
-trunk.position.set(0, 1.5, -30);
-
-scene.add(trunk);
-
-const leaves = new THREE.Mesh(
-    new THREE.ConeGeometry(4, 10, 8),
-    new THREE.MeshStandardMaterial({
-        color: 0x0f8f3f
-    })
-);
-
-leaves.position.set(0, 8, -30);
-
-scene.add(leaves);
-
-// --------------------
-// Player
-// --------------------
-
-const player = new THREE.Mesh(
-    new THREE.BoxGeometry(2, 3, 2),
-    new THREE.MeshStandardMaterial({
-        color: 0xff0000
-    })
-);
-
-player.position.y = 1.5;
-
-scene.add(player);
-
-// --------------------
-// Input
-// --------------------
-
-const keys = {};
-
-window.addEventListener("keydown", (event) => {
-    keys[event.key.toLowerCase()] = true;
-});
-
-window.addEventListener("keyup", (event) => {
-    keys[event.key.toLowerCase()] = false;
-});
-
-// --------------------
-// Gifts
-// --------------------
-
-const gifts = [];
-
-function createGift() {
-
-    const gift = new THREE.Mesh(
-        new THREE.BoxGeometry(1, 1, 1),
-        new THREE.MeshStandardMaterial({
-            color: 0xffd700
-        })
+    missions.update(
+        gameState
     );
 
-    gift.position.set(
-        (Math.random() - 0.5) * 100,
-        0.5,
-        (Math.random() - 0.5) * 100
+    ui.update(
+        gameState
     );
 
-    gifts.push(gift);
+    world.update();
 
-    scene.add(gift);
 }
 
-for (let i = 0; i < 20; i++) {
-    createGift();
+// =====================================
+// Render Loop
+// =====================================
+
+function animate() {
+
+    requestAnimationFrame(
+        animate
+    );
+
+    if (!gameState.paused) {
+
+        update();
+
+        updateCamera();
+    }
+
+    renderer.render(
+        scene,
+        camera
+    );
 }
 
-// --------------------
-// Score
-// --------------------
+animate();
 
-let cheer = 0;
-let collectedGifts = 0;
+// =====================================
+// Debug
+// =====================================
 
-const cheerElement =
-    document.getElementById("cheer");
+window.game = {
 
-const giftElement =
-    document.getElementById("gifts");
+    scene,
+
+    camera,
+
+    renderer,
+
+    player,
+
+    world,
+
+    collectibles,
+
+    vehicles,
+
+    missions,
+
+    ui,
+
+    audio,
+
+    gameState
+};
+
+console.log(
+    "GTA: Christmas Edition Loaded"
+)
