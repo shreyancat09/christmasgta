@@ -243,3 +243,211 @@ export class World {
                     color: 0x6b4423
                 })
             );
+
+        trunk.position.set(
+            x,
+            1,
+            z
+        );
+
+        this.scene.add(trunk);
+
+        const leaves =
+            new THREE.Mesh(
+                new THREE.ConeGeometry(
+                    2,
+                    5,
+                    8
+                ),
+                new THREE.MeshStandardMaterial({
+                    color: 0x0f8f3f
+                })
+            );
+
+        leaves.position.set(
+            x,
+            4,
+            z
+        );
+
+        this.scene.add(leaves);
+    }
+
+    createForest() {
+
+        for (
+            let i = 0;
+            i < 60;
+            i++
+        ) {
+
+            const x =
+                Math.random() * 180 - 90;
+
+            const z =
+                Math.random() * 180 - 90;
+
+            if (
+                Math.abs(x) < 30 &&
+                Math.abs(z) < 30
+            ) {
+                continue;
+            }
+
+            this.createTree(
+                x,
+                z
+            );
+        }
+    }
+
+    createLake() {
+
+        const lake =
+            new THREE.Mesh(
+                new THREE.CircleGeometry(
+                    15,
+                    32
+                ),
+                new THREE.MeshStandardMaterial({
+                    color: 0x87ceeb
+                })
+            );
+
+        lake.rotation.x =
+            -Math.PI / 2;
+
+        lake.position.set(
+            55,
+            0.02,
+            55
+        );
+
+        this.scene.add(lake);
+    }
+
+    createSnowmen() {
+
+        const locations = [
+
+            { x: 20, z: 20 },
+            { x: -20, z: 20 },
+            { x: 20, z: -20 },
+            { x: -20, z: -20 }
+
+        ];
+
+        locations.forEach(
+            (location) => {
+
+                const base =
+                    new THREE.Mesh(
+                        new THREE.SphereGeometry(
+                            1.2,
+                            16,
+                            16
+                        ),
+                        new THREE.MeshStandardMaterial({
+                            color: 0xffffff
+                        })
+                    );
+
+                base.position.set(
+                    location.x,
+                    1.2,
+                    location.z
+                );
+
+                this.scene.add(base);
+
+                const head =
+                    new THREE.Mesh(
+                        new THREE.SphereGeometry(
+                            0.8,
+                            16,
+                            16
+                        ),
+                        new THREE.MeshStandardMaterial({
+                            color: 0xffffff
+                        })
+                    );
+
+                head.position.set(
+                    location.x,
+                    3,
+                    location.z
+                );
+
+                this.scene.add(head);
+            }
+        );
+    }
+
+    createBoundaries() {
+
+        const wallMaterial =
+            new THREE.MeshStandardMaterial({
+                color: 0xcccccc
+            });
+
+        const northWall =
+            new THREE.Mesh(
+                new THREE.BoxGeometry(
+                    200,
+                    8,
+                    2
+                ),
+                wallMaterial
+            );
+
+        northWall.position.set(
+            0,
+            4,
+            -100
+        );
+
+        const southWall =
+            northWall.clone();
+
+        southWall.position.z = 100;
+
+        const eastWall =
+            new THREE.Mesh(
+                new THREE.BoxGeometry(
+                    2,
+                    8,
+                    200
+                ),
+                wallMaterial
+            );
+
+        eastWall.position.set(
+            100,
+            4,
+            0
+        );
+
+        const westWall =
+            eastWall.clone();
+
+        westWall.position.x = -100;
+
+        this.scene.add(
+            northWall,
+            southWall,
+            eastWall,
+            westWall
+        );
+    }
+
+    update() {
+
+        // reserved for future
+        // snow particles
+        // NPC updates
+        // decorations
+        // weather
+
+    }
+
+}
