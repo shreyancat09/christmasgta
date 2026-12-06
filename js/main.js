@@ -1,51 +1,24 @@
 import * as THREE from "three";
 
-alert("THREE LOADED");
+console.log("THREE OK");
 
-const scene = new THREE.Scene();
+import { Player } from "./player.js";
+console.log("PLAYER OK");
 
-const camera = new THREE.PerspectiveCamera(
-    75,
-    window.innerWidth / window.innerHeight,
-    0.1,
-    1000
-);
+import { World } from "./map.js";
+console.log("WORLD OK");
 
-const renderer = new THREE.WebGLRenderer();
+import { CollectibleManager } from "./collectibles.js";
+console.log("COLLECTIBLES OK");
 
-renderer.setSize(
-    window.innerWidth,
-    window.innerHeight
-);
+import { VehicleManager } from "./vehicles.js";
+console.log("VEHICLES OK");
 
-document.body.appendChild(
-    renderer.domElement
-);
+import { MissionManager } from "./missions.js";
+console.log("MISSIONS OK");
 
-const cube = new THREE.Mesh(
-    new THREE.BoxGeometry(),
-    new THREE.MeshBasicMaterial({
-        color: 0xff0000
-    })
-);
+import { UIManager } from "./ui.js";
+console.log("UI OK");
 
-scene.add(cube);
-
-camera.position.z = 5;
-
-function animate() {
-
-    requestAnimationFrame(
-        animate
-    );
-
-    cube.rotation.x += 0.01;
-    cube.rotation.y += 0.01;
-
-    renderer.render(
-        scene,
-        camera
-    );
-}
-
-animate();
+import { AudioManager } from "./audio.js";
+console.log("AUDIO OK");
