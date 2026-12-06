@@ -118,4 +118,155 @@ export class VehicleManager {
         );
     }
 
-    
+    enterVehicle(
+        vehicle,
+        player
+    ) {
+
+        this.activeVehicle =
+            vehicle;
+
+        vehicle.userData.driver =
+            player;
+
+        player.enterVehicle();
+    }
+
+    exitVehicle(
+        player
+    ) {
+
+        if (
+            !this.activeVehicle
+        ) {
+            return;
+        }
+
+        const exitPosition =
+            this.activeVehicle.position.clone();
+
+        exitPosition.x += 4;
+
+        player.exitVehicle(
+            exitPosition
+        );
+
+        this.activeVehicle.userData.driver =
+            null;
+
+        this.activeVehicle = null;
+    }
+
+    handleVehicleEntry(
+        player
+    ) {
+
+        if (
+            !this.fPressed
+        ) {
+            return;
+        }
+
+        if (
+            this.activeVehicle
+        ) {
+
+            this.exitVehicle(
+                player
+            );
+
+            this.fPressed =
+                false;
+
+            return;
+        }
+
+        const playerPos =
+            player.getPosition();
+
+        this.vehicles.forEach(
+            (vehicle) => {
+
+                const distance =
+                    playerPos.distanceTo(
+                        vehicle.position
+                    );
+
+                if (
+                    distance < 5
+                ) {
+
+                    this.enterVehicle(
+                        vehicle,
+                        player
+                    );
+                }
+
+            }
+        );
+
+        this.fPressed =
+            false;
+    }
+
+    driveVehicle() {
+
+        if (
+            !this.activeVehicle
+        ) {
+            return;
+        }
+
+        const keys =
+            this.activeVehicle
+                .userData
+                .driver
+                .keys;
+
+        const speed =
+            this.activeVehicle
+                .userData
+                .speed;
+
+        if (
+            keys["w"]
+        ) {
+
+            this.activeVehicle.position.z -=
+                speed;
+        }
+
+        if (
+            keys["s"]
+        ) {
+
+            this.activeVehicle.position.z +=
+                speed;
+        }
+
+        if (
+            keys["a"]
+        ) {
+
+            this.activeVehicle.position.x -=
+                speed;
+        }
+
+        if (
+            keys["d"]
+        ) {
+
+            this.activeVehicle.position.x +=
+                speed;
+        }
+    }
+
+    update(player) {
+
+        this.handleVehicleEntry(
+            player
+        );
+
+        this.driveVehicle();
+    }
+}
