@@ -1,3 +1,4 @@
+alert("MAIN JS LOADED");
 import * as THREE from "three";
 
 import { Player } from "./player.js";
