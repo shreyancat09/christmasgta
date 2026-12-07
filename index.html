@@ -3,1517 +3,3212 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>GTA: Christmas Edition</title>
+<title>GTA: CHRISTMAS EDITION</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Oswald:wght@500;600;700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
 <style>
+  :root {
+    --panel: rgba(11, 15, 22, 0.78);
+    --panel-solid: #0d1118;
+    --line: rgba(215, 226, 240, 0.16);
+    --line-strong: rgba(232, 239, 248, 0.34);
+    --text: #eef2f7;
+    --muted: #9aa7b8;
+    --accent: #d9483b;
+    --amber: #e2a44c;
+    --ice: #7cc2e8;
+  }
+
   * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-  }
-
-  body {
-    overflow: hidden;
-    background: #141d29;
-    color: #e6ecf2;
-    font-family: Tahoma, Arial, sans-serif;
     user-select: none;
+    -webkit-user-select: none;
   }
 
-  #c {
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #090d14;
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+  }
+
+  #gameCanvas {
     position: fixed;
     inset: 0;
     width: 100%;
     height: 100%;
     display: block;
-    z-index: 1;
+  }
+
+  #titleOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 44px 52px;
+    background:
+      linear-gradient(90deg, rgba(8, 12, 18, 0.88) 0%, rgba(8, 12, 18, 0.56) 48%, rgba(8, 12, 18, 0.25) 100%),
+      linear-gradient(180deg, rgba(8, 12, 18, 0.45) 0%, transparent 30%, rgba(8, 12, 18, 0.75) 100%);
+    transition: opacity 0.45s ease, visibility 0.45s ease;
+  }
+
+  #titleOverlay.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .title-kicker {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .title-main {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: clamp(46px, 6.2vw, 82px);
+    line-height: 0.96;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+
+  .title-main span {
+    display: block;
+    color: var(--accent);
+  }
+
+  .title-sub {
+    margin-top: 14px;
+    max-width: 440px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #c2ccd9;
+  }
+
+  .title-actions {
+    margin-top: 28px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  #playBtn {
+    font-family: 'Oswald', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #f6f8fb;
+    background: var(--accent);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    padding: 13px 34px;
+    cursor: pointer;
+    transition: background 0.18s ease, transform 0.14s ease;
+  }
+
+  #playBtn:hover {
+    background: #e35346;
+  }
+
+  #playBtn:active {
+    transform: scale(0.98);
+  }
+
+  .title-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .title-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-transform: uppercase;
   }
 
   #hud {
     position: fixed;
     inset: 0;
-    z-index: 10;
+    z-index: 15;
     pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.35s ease;
   }
 
-  #topRight {
+  #hud.visible {
+    opacity: 1;
+  }
+
+  #statsBox {
     position: fixed;
-    top: 16px;
-    right: 20px;
-    text-align: right;
-    font-size: 13px;
-    line-height: 1.65;
-    text-shadow: 1px 1px 0 #000;
+    top: 22px;
+    right: 26px;
+    width: 196px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-right: 3px solid var(--accent);
+    backdrop-filter: blur(6px);
+    padding: 10px 14px;
   }
 
-  #topRight b {
-    color: #f0b354;
-    font-weight: bold;
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(215, 226, 240, 0.08);
   }
 
-  #radarBox {
-    position: fixed;
-    left: 20px;
-    bottom: 20px;
+  .stat-row:last-child {
+    border-bottom: none;
   }
 
-  #radar {
-    width: 156px;
-    height: 156px;
-    display: block;
-    background: #101822;
-    border: 2px solid #9aa8b8;
-  }
-
-  #areaLabel {
-    margin-top: 4px;
-    font-size: 11px;
+  .stat-label {
+    font-family: 'Oswald', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--muted);
     text-transform: uppercase;
-    letter-spacing: 1px;
-    color: #cfd8e3;
-    text-shadow: 1px 1px 0 #000;
   }
 
-  #missionBox {
-    position: fixed;
-    left: 50%;
-    bottom: 20px;
-    transform: translateX(-50%);
-    text-align: center;
-    max-width: 520px;
-    text-shadow: 1px 1px 0 #000;
-  }
-
-  #missionName {
-    font-size: 12px;
-    font-weight: bold;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: #f0b354;
-  }
-
-  #missionDesc {
-    font-size: 13px;
-    color: #eef3f8;
-    margin-top: 2px;
-  }
-
-  #missionCount {
-    font-size: 11px;
-    color: #b4c2d1;
-    margin-top: 2px;
-  }
-
-  #actionTip {
-    position: fixed;
-    left: 50%;
-    bottom: 84px;
-    transform: translateX(-50%);
-    font-size: 12px;
-    color: #fff;
-    background: rgba(0, 0, 0, 0.72);
-    border: 1px solid #6f7e90;
-    padding: 4px 10px;
-    display: none;
-  }
-
-  #actionTip.on {
-    display: block;
-  }
-
-  #msgNote {
-    position: fixed;
-    top: 18px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 12px;
-    color: #fff;
-    background: rgba(0, 0, 0, 0.78);
-    border-left: 3px solid #f0b354;
-    padding: 5px 12px;
-    display: none;
-  }
-
-  #msgNote.on {
-    display: block;
-  }
-
-  #keysNote {
-    position: fixed;
-    right: 20px;
-    bottom: 20px;
-    text-align: right;
-    font-size: 11px;
-    line-height: 1.5;
-    color: #b4c2d1;
-    text-shadow: 1px 1px 0 #000;
-  }
-
-  #talkPanel {
-    position: fixed;
-    left: 50%;
-    bottom: 82px;
-    transform: translateX(-50%);
-    width: min(540px, calc(100vw - 40px));
-    background: rgba(14, 20, 29, 0.95);
-    border: 1px solid #8c9bae;
-    padding: 12px 14px;
-    pointer-events: auto;
-    z-index: 25;
-    display: none;
-  }
-
-  #talkPanel.on {
-    display: block;
-  }
-
-  #talkWho {
+  .stat-val {
+    font-family: 'JetBrains Mono', monospace;
     font-size: 14px;
-    font-weight: bold;
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  #statCheer { color: var(--amber); }
+  #statGifts { color: var(--ice); }
+  #statLevel { color: var(--text); }
+
+  #gadgetStrip {
+    position: fixed;
+    top: 124px;
+    right: 26px;
+    display: flex;
+    gap: 6px;
+  }
+
+  .gadget-slot {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 5px 9px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
     text-transform: uppercase;
-    color: #f0b354;
-    margin-bottom: 4px;
   }
 
-  #talkLine {
+  .gadget-slot.active {
+    border-color: var(--line-strong);
+    color: var(--text);
+    background: rgba(24, 32, 46, 0.9);
+  }
+
+  #beaconTag {
+    position: fixed;
+    top: 158px;
+    right: 26px;
+    background: var(--panel);
+    border: 1px solid rgba(124, 194, 232, 0.45);
+    padding: 4px 9px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: var(--ice);
+    text-transform: uppercase;
+    display: none;
+  }
+
+  #beaconTag.active {
+    display: block;
+  }
+
+  #radarWrap {
+    position: fixed;
+    left: 26px;
+    bottom: 24px;
+    width: 174px;
+    height: 174px;
+  }
+
+  #radarCanvas {
+    width: 174px;
+    height: 174px;
+    display: block;
+    border-radius: 50%;
+    border: 2px solid var(--line-strong);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(0, 0, 0, 0.7);
+    background: #0b1118;
+  }
+
+  #radarDistrict {
+    margin-top: 6px;
+    text-align: center;
+    font-family: 'Oswald', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    color: #c8d2de;
+    text-transform: uppercase;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+  }
+
+  #missionBar {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    max-width: min(560px, calc(100vw - 440px));
+    min-width: 260px;
+    text-align: center;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-top: 2px solid var(--amber);
+    backdrop-filter: blur(6px);
+    padding: 9px 18px;
+  }
+
+  #missionTitle {
+    font-family: 'Oswald', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    color: var(--amber);
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  #missionObjective {
     font-size: 13px;
-    line-height: 1.45;
-    margin-bottom: 10px;
-    color: #e8eef5;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.35;
   }
 
-  #talkOptions {
+  #missionProgress {
+    margin-top: 3px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  #keyHint {
+    position: fixed;
+    right: 26px;
+    bottom: 24px;
+    text-align: right;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    line-height: 1.65;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  #contextPrompt {
+    position: fixed;
+    left: 50%;
+    bottom: 106px;
+    transform: translateX(-50%);
+    background: var(--panel-solid);
+    border: 1px solid var(--line-strong);
+    padding: 6px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--text);
+    text-transform: uppercase;
+    display: none;
+  }
+
+  #contextPrompt.visible {
+    display: block;
+  }
+
+  #contextPrompt kbd {
+    color: var(--amber);
+    font-weight: 700;
+  }
+
+  #toast {
+    position: fixed;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    background: var(--panel-solid);
+    border: 1px solid var(--line-strong);
+    border-left: 3px solid var(--amber);
+    padding: 8px 18px;
+    font-family: 'Oswald', sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text);
+    opacity: 0;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+
+  #toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  #dialogueBox {
+    position: fixed;
+    left: 50%;
+    bottom: 98px;
+    transform: translateX(-50%);
+    width: min(620px, calc(100vw - 48px));
+    background: rgba(10, 14, 21, 0.94);
+    border: 1px solid var(--line-strong);
+    border-left: 3px solid var(--accent);
+    backdrop-filter: blur(8px);
+    padding: 16px 20px;
+    z-index: 25;
+    pointer-events: auto;
+    display: none;
+  }
+
+  #dialogueBox.open {
+    display: block;
+  }
+
+  #dialogueHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  #dialogueSpeaker {
+    font-family: 'Oswald', sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--text);
+    text-transform: uppercase;
+  }
+
+  #dialogueRole {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  #dialogueText {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #dce4ee;
+    margin-bottom: 12px;
+  }
+
+  #dialogueChoices {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 5px;
   }
 
-  .optBtn {
+  .choice-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
     text-align: left;
-    background: #1d2838;
-    color: #e8eef5;
-    border: 1px solid #48586e;
-    padding: 6px 10px;
-    font-size: 12px;
-    font-family: Tahoma, Arial, sans-serif;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(215, 226, 240, 0.14);
+    padding: 8px 12px;
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
     cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease;
   }
 
-  .optBtn:hover {
-    background: #2b3b52;
+  .choice-btn:hover {
+    background: rgba(217, 72, 59, 0.18);
+    border-color: rgba(217, 72, 59, 0.65);
+  }
+
+  .choice-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--amber);
+    min-width: 16px;
+  }
+
+  @media (max-width: 820px) {
+    #missionBar {
+      bottom: 208px;
+      max-width: calc(100vw - 44px);
+    }
+    #keyHint {
+      display: none;
+    }
   }
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
+<canvas id="gameCanvas"></canvas>
 
-<div id="hud">
-  <div id="topRight">
-    <div>CHEER <b id="cheerVal">0</b></div>
-    <div>GIFTS <b id="giftsVal">0</b></div>
-    <div>LEVEL <b id="levelVal">1</b></div>
-    <div id="gadgetInfo" style="margin-top:4px;font-size:11px;color:#cfd8e3;">[1] SNOWBALL</div>
-    <div id="beaconStatus" style="font-size:11px;color:#8ad0f5;display:none;">BLIZZARD BEACON ON</div>
+<div id="titleOverlay">
+  <div>
+    <div class="title-kicker">OPEN WORLD SANDBOX &middot; 1000M &times; 1000M</div>
+    <h1 class="title-main">GTA:<span>CHRISTMAS EDITION</span></h1>
+    <p class="title-sub">
+      Winter twilight across ten connected districts. Take on missions for Santa and town locals, drive the sleigh, van, or snowmobile, launch snowballs and gift cannons, and locate the Blizzard Beacon.
+    </p>
+    <div class="title-actions">
+      <button id="playBtn" type="button">PLAY</button>
+      <span class="title-meta">WASD MOVE &middot; F VEHICLE &middot; G LAUNCH &middot; E TALK</span>
+    </div>
   </div>
-
-  <div id="radarBox">
-    <canvas id="radar" width="156" height="156"></canvas>
-    <div id="areaLabel">TOWN CENTER</div>
-  </div>
-
-  <div id="missionBox">
-    <div id="missionName">FREE ROAM</div>
-    <div id="missionDesc">Walk up to someone and hit E to chat, or just cruise around.</div>
-    <div id="missionCount"></div>
-  </div>
-
-  <div id="actionTip"></div>
-  <div id="msgNote"></div>
-
-  <div id="keysNote">
-    WASD move/drive<br>
-    F enter/exit vehicle<br>
-    G or click launch<br>
-    1/2 gadget &bull; E talk
-  </div>
-
-  <div id="talkPanel">
-    <div id="talkWho">NPC</div>
-    <div id="talkLine">...</div>
-    <div id="talkOptions"></div>
+  <div class="title-footer">
+    <span>NON-VIOLENT HOLIDAY SANDBOX</span>
+    <span>10 DISTRICTS &middot; 9 MISSIONS &middot; 3 VEHICLES</span>
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.min.js"></script>
-<script>
-let audioCtx = null;
-function beep(freq = 440, dur = 0.12, type = 'sine', vol = 0.05) {
-  try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    const o = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
-    o.type = type;
-    o.frequency.value = freq;
-    g.gain.setValueAtTime(vol, audioCtx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
-    o.connect(g);
-    g.connect(audioCtx.destination);
-    o.start();
-    o.stop(audioCtx.currentTime + dur);
-  } catch (e) {}
+<div id="hud">
+  <div id="statsBox">
+    <div class="stat-row">
+      <span class="stat-label">CHEER</span>
+      <span class="stat-val" id="statCheer">0</span>
+    </div>
+    <div class="stat-row">
+      <span class="stat-label">GIFTS</span>
+      <span class="stat-val" id="statGifts">0</span>
+    </div>
+    <div class="stat-row">
+      <span class="stat-label">LEVEL</span>
+      <span class="stat-val" id="statLevel">1</span>
+    </div>
+  </div>
+
+  <div id="gadgetStrip">
+    <div class="gadget-slot active" id="slot1">[1] SNOWBALL</div>
+    <div class="gadget-slot" id="slot2">[2] PRESENT CANNON</div>
+  </div>
+
+  <div id="beaconTag">BLIZZARD BEACON ACTIVE</div>
+
+  <div id="radarWrap">
+    <canvas id="radarCanvas" width="348" height="348"></canvas>
+    <div id="radarDistrict">TOWN CENTER</div>
+  </div>
+
+  <div id="missionBar">
+    <div id="missionTitle">FREE ROAM</div>
+    <div id="missionObjective">Speak with an NPC using [E] to start a mission or explore the map.</div>
+    <div id="missionProgress"></div>
+  </div>
+
+  <div id="contextPrompt"></div>
+  <div id="toast"></div>
+
+  <div id="keyHint">
+    [WASD] MOVE / DRIVE<br />
+    [F] ENTER / EXIT VEHICLE<br />
+    [G] / CLICK LAUNCH<br />
+    [1] [2] GADGET &middot; [E] TALK
+  </div>
+
+  <div id="dialogueBox">
+    <div id="dialogueHeader">
+      <span id="dialogueSpeaker">NPC</span>
+      <span id="dialogueRole">ROLE</span>
+    </div>
+    <div id="dialogueText"></div>
+    <div id="dialogueChoices"></div>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+
+/* ============================================================================
+   1. AUDIO ENGINE (PROCEDURAL CHRISTMAS & WINTER SOUND ARCHITECTURE)
+   ============================================================================ */
+class SoundEngine {
+  constructor() {
+    this.ctx = null;
+    this.muted = false;
+    this.musicTimer = null;
+    this.musicStep = 0;
+    this.started = false;
+  }
+
+  init() {
+    if (this.ctx) {
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      return;
+    }
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    this.ctx = new AudioCtx();
+    this.startMusicLoop();
+  }
+
+  startMusicLoop() {
+    if (this.musicTimer) return;
+    const notes = [
+      329.63, 329.63, 329.63, 0,
+      329.63, 329.63, 329.63, 0,
+      329.63, 392.00, 261.63, 293.66,
+      329.63, 0, 0, 0,
+      349.23, 349.23, 349.23, 349.23,
+      349.23, 329.63, 329.63, 329.63,
+      329.63, 293.66, 293.66, 329.63,
+      293.66, 0, 392.00, 0
+    ];
+    this.musicTimer = setInterval(() => {
+      if (!this.ctx || this.muted || this.ctx.state !== 'running') return;
+      const freq = notes[this.musicStep % notes.length];
+      this.musicStep++;
+      if (!freq) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.014, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.36);
+    }, 290);
+  }
+
+  playGiftCollect() {
+    if (!this.ctx || this.muted) return;
+    const now = this.ctx.currentTime;
+    const freqs = [587.33, 783.99, 1046.5];
+    freqs.forEach((f, idx) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, now + idx * 0.055);
+      gain.gain.setValueAtTime(0.06, now + idx * 0.055);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.055 + 0.22);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now + idx * 0.055);
+      osc.stop(now + idx * 0.055 + 0.24);
+    });
+  }
+
+  playMissionComplete() {
+    if (!this.ctx || this.muted) return;
+    const now = this.ctx.currentTime;
+    const chord = [523.25, 659.25, 783.99, 1046.5];
+    chord.forEach((f, i) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(f, now + i * 0.08);
+      gain.gain.setValueAtTime(0.075, now + i * 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.08 + 0.55);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now + i * 0.08);
+      osc.stop(now + i * 0.08 + 0.58);
+    });
+  }
+
+  playLaunch(isCannon = false) {
+    if (!this.ctx || this.muted) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = isCannon ? 'sawtooth' : 'sine';
+    osc.frequency.setValueAtTime(isCannon ? 170 : 340, now);
+    osc.frequency.exponentialRampToValueAtTime(isCannon ? 65 : 120, now + 0.16);
+    gain.gain.setValueAtTime(isCannon ? 0.06 : 0.045, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.17);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.18);
+  }
+
+  playVehicleToggle(entering) {
+    if (!this.ctx || this.muted) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(entering ? 190 : 280, now);
+    osc.frequency.exponentialRampToValueAtTime(entering ? 310 : 150, now + 0.14);
+    gain.gain.setValueAtTime(0.05, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.16);
+  }
+
+  playBeaconActivate() {
+    if (!this.ctx || this.muted) return;
+    const now = this.ctx.currentTime;
+    [220, 330, 440, 660].forEach((f, idx) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, now + idx * 0.1);
+      gain.gain.setValueAtTime(0.065, now + idx * 0.1);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.1 + 0.9);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now + idx * 0.1);
+      osc.stop(now + idx * 0.1 + 0.95);
+    });
+  }
 }
 
-let bgmTimer = null;
-let bgmIdx = 0;
-function startJingle() {
-  if (bgmTimer) return;
-  const tune = [330, 330, 330, 0, 330, 330, 330, 0, 330, 392, 262, 294, 330, 0, 0, 0];
-  bgmTimer = setInterval(() => {
-    const n = tune[bgmIdx % tune.length];
-    bgmIdx++;
-    if (n) beep(n, 0.2, 'triangle', 0.015);
-  }, 320);
-}
+const sound = new SoundEngine();
 
-const canvas = document.getElementById('c');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.shadowMap.enabled = true;
-
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x1b2736);
-scene.fog = new THREE.FogExp2(0x1b2736, 0.0022);
-
-const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.2, 900);
-
-scene.add(new THREE.HemisphereLight(0x9ab6d4, 0x3b322c, 0.95));
-const dirLight = new THREE.DirectionalLight(0xdce8f5, 1.1);
-dirLight.position.set(120, 180, 100);
-dirLight.castShadow = true;
-scene.add(dirLight);
-
-const areas = [
-  { name: 'TOWN CENTER', x: 0, z: 0 },
-  { name: 'FESTIVAL PLAZA', x: 165, z: 20 },
-  { name: 'CHRISTMAS MARKET', x: -165, z: 25 },
-  { name: 'FROZEN LAKE', x: 0, z: 185 },
-  { name: 'ICE MOUNTAIN', x: -250, z: -240 },
-  { name: 'REINDEER RANCH', x: 240, z: -165 },
-  { name: 'PINE FOREST', x: -240, z: 230 },
-  { name: 'SECRET CAVE', x: -370, z: -360 },
-  { name: 'SNOWMOBILE AREA', x: 265, z: 250 },
-  { name: "SANTA'S WORKSHOP", x: 10, z: -260 }
+/* ============================================================================
+   2. WORLD CONFIGURATION, 10 DISTRICTS & PROCEDURAL TEXTURES
+   ============================================================================ */
+const WORLD_HALF = 500;
+const DISTRICTS = [
+  { name: 'TOWN CENTER', x: 0, z: 0, r: 105 },
+  { name: 'FESTIVAL PLAZA', x: 165, z: 25, r: 95 },
+  { name: 'CHRISTMAS MARKET', x: -165, z: 35, r: 95 },
+  { name: 'FROZEN LAKE', x: 0, z: 185, r: 115 },
+  { name: 'ICE MOUNTAIN', x: -255, z: -245, r: 135 },
+  { name: 'REINDEER RANCH', x: 245, z: -165, r: 110 },
+  { name: 'PINE FOREST', x: -245, z: 235, r: 130 },
+  { name: 'SECRET CAVE', x: -375, z: -365, r: 95 },
+  { name: 'SNOWMOBILE AREA', x: 270, z: 255, r: 125 },
+  { name: "SANTA'S WORKSHOP", x: 10, z: -265, r: 115 }
 ];
 
-function getArea(x, z) {
-  let best = areas[0];
-  let bestD = Infinity;
-  for (const a of areas) {
-    const d = Math.hypot(x - a.x, z - a.z);
-    if (d < bestD) {
-      bestD = d;
-      best = a;
+function getDistrictAt(x, z) {
+  let best = DISTRICTS[0];
+  let bestDist = Infinity;
+  for (const d of DISTRICTS) {
+    const dist = Math.hypot(x - d.x, z - d.z);
+    if (dist <= d.r && dist < bestDist) {
+      best = d;
+      bestDist = dist;
+    }
+  }
+  if (bestDist <= best.r) return best.name;
+  for (const d of DISTRICTS) {
+    const dist = Math.hypot(x - d.x, z - d.z);
+    if (dist < bestDist) {
+      best = d;
+      bestDist = dist;
     }
   }
   return best.name;
 }
 
-function groundY(x, z) {
-  if (Math.hypot(x, z - 185) < 70) return -0.4;
-  const md = Math.hypot(x + 250, z + 240);
-  let y = 0;
-  if (md < 140) y += Math.pow(1 - md / 140, 1.7) * 42;
-  const cd = Math.hypot(x + 370, z + 360);
-  if (cd < 80) y += Math.pow(1 - cd / 80, 1.8) * 16;
-  return y;
+function getTerrainHeight(x, z) {
+  const lakeDist = Math.hypot(x - 0, z - 185);
+  if (lakeDist < 72) {
+    return -0.55;
+  }
+  const mtnDist = Math.hypot(x - (-255), z - (-245));
+  let h = 0;
+  if (mtnDist < 145) {
+    const t = 1 - mtnDist / 145;
+    h += Math.pow(t, 1.65) * 46;
+  }
+  const caveDist = Math.hypot(x - (-375), z - (-365));
+  if (caveDist < 85) {
+    const t = 1 - caveDist / 85;
+    h += Math.pow(t, 1.8) * 18;
+  }
+  const ridge = Math.sin(x * 0.012) * Math.cos(z * 0.012) * 1.3;
+  const edge = Math.max(0, (Math.max(Math.abs(x), Math.abs(z)) - 420) / 80);
+  h += ridge + edge * edge * 14;
+  return h;
 }
 
-const gGeo = new THREE.PlaneGeometry(1000, 1000, 120, 120);
-gGeo.rotateX(-Math.PI / 2);
-const gPos = gGeo.attributes.position;
-for (let i = 0; i < gPos.count; i++) {
-  gPos.setY(i, groundY(gPos.getX(i), gPos.getZ(i)));
+function createAsphaltTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#252a32';
+  ctx.fillRect(0, 0, 256, 256);
+
+  for (let i = 0; i < 4500; i++) {
+    const x = Math.random() * 256;
+    const y = Math.random() * 256;
+    const v = 28 + Math.floor(Math.random() * 26);
+    ctx.fillStyle = `rgb(${v},${v + 2},${v + 5})`;
+    ctx.fillRect(x, y, 2, 2);
+  }
+
+  ctx.fillStyle = 'rgba(235, 240, 246, 0.24)';
+  ctx.fillRect(0, 0, 10, 256);
+  ctx.fillRect(246, 0, 10, 256);
+
+  ctx.fillStyle = 'rgba(216, 168, 72, 0.72)';
+  ctx.fillRect(123, 0, 3, 256);
+  ctx.fillRect(130, 0, 3, 256);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(1, 24);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
 }
-gGeo.computeVertexNormals();
-const groundMesh = new THREE.Mesh(gGeo, new THREE.MeshStandardMaterial({ color: 0xd6e0ea, roughness: 0.9 }));
-groundMesh.receiveShadow = true;
-scene.add(groundMesh);
 
-const lakeGeo = new THREE.CircleGeometry(70, 36);
-lakeGeo.rotateX(-Math.PI / 2);
-const lake = new THREE.Mesh(
-  lakeGeo,
-  new THREE.MeshStandardMaterial({ color: 0x6ca2c7, roughness: 0.2 })
-);
-lake.position.set(0, 0.05, 185);
-lake.receiveShadow = true;
-scene.add(lake);
+function createBrickTexture(baseHex = '#6e342c') {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = baseHex;
+  ctx.fillRect(0, 0, 256, 256);
 
-const roads = [
-  [-200, 0, 200, 0, 11],
-  [0, -260, 0, 115, 11],
-  [0, 0, 265, 250, 9],
-  [0, 0, -240, 230, 9],
-  [-165, 25, -250, -240, 9],
-  [165, 20, 240, -165, 9],
-  [-250, -240, -370, -360, 8]
+  ctx.strokeStyle = 'rgba(24, 20, 22, 0.45)';
+  ctx.lineWidth = 2;
+  const rows = 16;
+  const cols = 8;
+  const rh = 256 / rows;
+  const cw = 256 / cols;
+
+  for (let r = 0; r < rows; r++) {
+    const y = r * rh;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(256, y);
+    ctx.stroke();
+
+    const offset = (r % 2) * (cw * 0.5);
+    for (let cl = -1; cl <= cols; cl++) {
+      const x = cl * cw + offset;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x, y + rh);
+      ctx.stroke();
+    }
+  }
+
+  for (let i = 0; i < 1400; i++) {
+    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.08)';
+    ctx.fillRect(Math.random() * 256, Math.random() * 256, 3, 3);
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2, 2);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function createWoodTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#4a3020';
+  ctx.fillRect(0, 0, 256, 256);
+  for (let y = 0; y < 256; y += 16) {
+    ctx.fillStyle = y % 32 === 0 ? 'rgba(0,0,0,0.22)' : 'rgba(255,220,180,0.04)';
+    ctx.fillRect(0, y, 256, 2);
+  }
+  for (let i = 0; i < 900; i++) {
+    ctx.fillStyle = 'rgba(20,12,8,0.12)';
+    ctx.fillRect(Math.random() * 256, Math.random() * 256, 12, 1);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function createWindowTexture(lit = true) {
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = lit ? '#e5a84b' : '#233244';
+  ctx.fillRect(0, 0, 128, 128);
+  const grad = ctx.createRadialGradient(64, 64, 8, 64, 64, 72);
+  if (lit) {
+    grad.addColorStop(0, '#fff2c6');
+    grad.addColorStop(0.65, '#dfa042');
+    grad.addColorStop(1, '#8c5a1e');
+  } else {
+    grad.addColorStop(0, '#364d66');
+    grad.addColorStop(1, '#16202c');
+  }
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 128, 128);
+
+  ctx.strokeStyle = '#1b1614';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(3, 3, 122, 122);
+  ctx.beginPath();
+  ctx.moveTo(64, 0);
+  ctx.lineTo(64, 128);
+  ctx.moveTo(0, 64);
+  ctx.lineTo(128, 64);
+  ctx.stroke();
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/* ============================================================================
+   3. SCENE, LIGHTING & WINTER TWILIGHT ATMOSPHERE
+   ============================================================================ */
+const canvas = document.getElementById('gameCanvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+
+const scene = new THREE.Scene();
+const baseSkyColor = new THREE.Color(0x162233);
+const baseFogColor = new THREE.Color(0x1b293d);
+scene.background = baseSkyColor.clone();
+scene.fog = new THREE.FogExp2(0x1b293d, 0.0024);
+
+const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.2, 950);
+
+const hemiLight = new THREE.HemisphereLight(0x88a8cc, 0x2c2624, 0.85);
+scene.add(hemiLight);
+
+const moonLight = new THREE.DirectionalLight(0xa7c6eb, 1.25);
+moonLight.position.set(160, 210, 120);
+moonLight.castShadow = true;
+moonLight.shadow.mapSize.set(2048, 2048);
+moonLight.shadow.camera.near = 20;
+moonLight.shadow.camera.far = 620;
+const dCam = 135;
+moonLight.shadow.camera.left = -dCam;
+moonLight.shadow.camera.right = dCam;
+moonLight.shadow.camera.top = dCam;
+moonLight.shadow.camera.bottom = -dCam;
+moonLight.shadow.bias = -0.0005;
+scene.add(moonLight);
+scene.add(moonLight.target);
+
+const warmPointLights = [];
+const streetLampHalos = [];
+
+/* ============================================================================
+   4. TERRAIN, ROAD NETWORK, SIDEWALKS, BUILDINGS & LANDMARKS
+   ============================================================================ */
+const worldGroup = new THREE.Group();
+scene.add(worldGroup);
+
+const terrainGeo = new THREE.PlaneGeometry(WORLD_HALF * 2, WORLD_HALF * 2, 160, 160);
+terrainGeo.rotateX(-Math.PI / 2);
+const posAttr = terrainGeo.attributes.position;
+const colorsArr = new Float32Array(posAttr.count * 3);
+const cSnow = new THREE.Color(0xdce5ef);
+const cRock = new THREE.Color(0x525c68);
+const cIce = new THREE.Color(0x7ca6c4);
+const cTemp = new THREE.Color();
+
+for (let i = 0; i < posAttr.count; i++) {
+  const vx = posAttr.getX(i);
+  const vz = posAttr.getZ(i);
+  const vy = getTerrainHeight(vx, vz);
+  posAttr.setY(i, vy);
+
+  const lakeD = Math.hypot(vx, vz - 185);
+  if (lakeD < 74) {
+    cTemp.copy(cIce);
+  } else if (vy > 14) {
+    cTemp.copy(cRock).lerp(cSnow, Math.min(1, (vy - 14) / 18));
+  } else {
+    cTemp.copy(cSnow);
+  }
+  colorsArr[i * 3] = cTemp.r;
+  colorsArr[i * 3 + 1] = cTemp.g;
+  colorsArr[i * 3 + 2] = cTemp.b;
+}
+terrainGeo.setAttribute('color', new THREE.BufferAttribute(colorsArr, 3));
+terrainGeo.computeVertexNormals();
+
+const terrainMat = new THREE.MeshStandardMaterial({
+  vertexColors: true,
+  roughness: 0.88,
+  metalness: 0.04
+});
+const terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
+terrainMesh.receiveShadow = true;
+worldGroup.add(terrainMesh);
+
+const iceGeo = new THREE.CircleGeometry(72, 48);
+iceGeo.rotateX(-Math.PI / 2);
+const iceMat = new THREE.MeshStandardMaterial({
+  color: 0x6292b5,
+  roughness: 0.14,
+  metalness: 0.35
+});
+const frozenLakeMesh = new THREE.Mesh(iceGeo, iceMat);
+frozenLakeMesh.position.set(0, 0.08, 185);
+frozenLakeMesh.receiveShadow = true;
+worldGroup.add(frozenLakeMesh);
+
+const asphaltTex = createAsphaltTexture();
+const roadMat = new THREE.MeshStandardMaterial({
+  map: asphaltTex,
+  roughness: 0.82,
+  metalness: 0.08
+});
+const curbMat = new THREE.MeshStandardMaterial({
+  color: 0x8d97a3,
+  roughness: 0.85
+});
+
+const roadSegments = [
+  { x1: -220, z1: 0, x2: 220, z2: 0, w: 12 },
+  { x1: 0, z1: -265, x2: 0, z2: 115, w: 12 },
+  { x1: 0, z1: 0, x2: 270, z2: 255, w: 10 },
+  { x1: 0, z1: 0, x2: -245, z2: 235, w: 10 },
+  { x1: -165, z1: 35, x2: -255, z2: -245, w: 10 },
+  { x1: 165, z1: 25, x2: 245, z2: -165, w: 10 },
+  { x1: -255, z1: -245, x2: -375, z2: -365, w: 8.5 }
 ];
-const roadMat = new THREE.MeshStandardMaterial({ color: 0x2d333b, roughness: 0.85 });
-for (const [x1, z1, x2, z2, w] of roads) {
-  const dx = x2 - x1;
-  const dz = z2 - z1;
+
+function addRoadSegment(seg) {
+  const dx = seg.x2 - seg.x1;
+  const dz = seg.z2 - seg.z1;
   const len = Math.hypot(dx, dz);
-  const segs = Math.max(4, Math.floor(len / 16));
-  for (let i = 0; i < segs; i++) {
-    const t0 = i / segs;
-    const t1 = (i + 1) / segs;
-    const mx = x1 + dx * ((t0 + t1) * 0.5);
-    const mz = z1 + dz * ((t0 + t1) * 0.5);
-    const y0 = groundY(x1 + dx * t0, z1 + dz * t0);
-    const y1 = groundY(x1 + dx * t1, z1 + dz * t1);
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.2, len / segs + 0.3), roadMat);
-    m.position.set(mx, (y0 + y1) * 0.5 + 0.14, mz);
-    m.rotation.order = 'YXZ';
-    m.rotation.y = Math.atan2(dx, dz);
-    m.rotation.x = -Math.atan2(y1 - y0, len / segs);
-    m.receiveShadow = true;
-    scene.add(m);
+  const angle = Math.atan2(dx, dz);
+  const steps = Math.max(4, Math.ceil(len / 14));
+  const stepLen = len / steps;
+
+  for (let i = 0; i < steps; i++) {
+    const t0 = i / steps;
+    const t1 = (i + 1) / steps;
+    const tm = (t0 + t1) * 0.5;
+    const mx = seg.x1 + dx * tm;
+    const mz = seg.z1 + dz * tm;
+    const y0 = getTerrainHeight(seg.x1 + dx * t0, seg.z1 + dz * t0);
+    const y1 = getTerrainHeight(seg.x1 + dx * t1, seg.z1 + dz * t1);
+    const ym = (y0 + y1) * 0.5 + 0.16;
+    const pitch = -Math.atan2(y1 - y0, stepLen);
+
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(seg.w, 0.24, stepLen + 0.25), roadMat);
+    mesh.position.set(mx, ym, mz);
+    mesh.rotation.order = 'YXZ';
+    mesh.rotation.y = angle;
+    mesh.rotation.x = pitch;
+    mesh.receiveShadow = true;
+    worldGroup.add(mesh);
+
+    const curbL = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.34, stepLen + 0.25), curbMat);
+    curbL.position.set(
+      mx - Math.cos(angle) * (seg.w * 0.5 + 0.18),
+      ym + 0.04,
+      mz + Math.sin(angle) * (seg.w * 0.5 + 0.18)
+    );
+    curbL.rotation.order = 'YXZ';
+    curbL.rotation.y = angle;
+    curbL.rotation.x = pitch;
+    curbL.receiveShadow = true;
+    worldGroup.add(curbL);
+
+    const curbR = curbL.clone();
+    curbR.position.set(
+      mx + Math.cos(angle) * (seg.w * 0.5 + 0.18),
+      ym + 0.04,
+      mz - Math.sin(angle) * (seg.w * 0.5 + 0.18)
+    );
+    worldGroup.add(curbR);
   }
 }
 
-const blockers = [];
+roadSegments.forEach(addRoadSegment);
 
-function makeHouse(x, z, w, d, h, wallHex, roofHex) {
+const poleMat = new THREE.MeshStandardMaterial({ color: 0x262d36, roughness: 0.45, metalness: 0.75 });
+const lampBulbMat = new THREE.MeshBasicMaterial({ color: 0xffcf7d });
+const haloMat = new THREE.MeshBasicMaterial({
+  color: 0xffbd59,
+  transparent: true,
+  opacity: 0.16,
+  side: THREE.DoubleSide,
+  depthWrite: false
+});
+
+function addStreetLight(x, z, rotY = 0, withPointLight = false) {
   const g = new THREE.Group();
-  g.position.set(x, groundY(x, z), z);
+  const baseY = getTerrainHeight(x, z);
+  g.position.set(x, baseY, z);
+  g.rotation.y = rotY;
 
-  const wall = new THREE.Mesh(
-    new THREE.BoxGeometry(w, h, d),
-    new THREE.MeshStandardMaterial({ color: wallHex, roughness: 0.8 })
-  );
-  wall.position.y = h / 2;
-  wall.castShadow = true;
-  wall.receiveShadow = true;
-  g.add(wall);
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.16, 5.2, 8), poleMat);
+  post.position.y = 2.6;
+  post.castShadow = true;
+  g.add(post);
 
-  const roofGeo = new THREE.ConeGeometry(Math.hypot(w, d) * 0.53, 2.8, 4);
+  const arm = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.1, 0.1), poleMat);
+  arm.position.set(0.55, 5.15, 0);
+  g.add(arm);
+
+  const lantern = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.24, 0.34), lampBulbMat);
+  lantern.position.set(1.05, 5.02, 0);
+  g.add(lantern);
+
+  const halo = new THREE.Mesh(new THREE.CircleGeometry(3.8, 20), haloMat);
+  halo.rotation.x = -Math.PI / 2;
+  halo.position.set(1.05, 0.22, 0);
+  g.add(halo);
+  streetLampHalos.push(halo);
+
+  if (withPointLight && warmPointLights.length < 7) {
+    const pl = new THREE.PointLight(0xffb554, 18, 26, 1.6);
+    pl.position.set(1.05, 4.8, 0);
+    g.add(pl);
+    warmPointLights.push(pl);
+  }
+
+  worldGroup.add(g);
+}
+
+const lampCoords = [
+  [-18, 8, 0, true], [18, 8, Math.PI, true],
+  [-18, -32, 0, true], [18, -32, Math.PI, false],
+  [-145, 25, 0, true], [-185, 45, Math.PI, false],
+  [145, 15, 0, true], [185, 35, Math.PI, false],
+  [-12, -245, 0, true], [28, -245, Math.PI, false],
+  [-95, 8, 0, false], [95, 8, Math.PI, false],
+  [65, 60, -0.7, false], [-65, 55, 0.7, false]
+];
+lampCoords.forEach(([x, z, r, lit]) => addStreetLight(x, z, r, lit));
+
+const colliders = [];
+const chimneySmokes = [];
+const brickTexRed = createBrickTexture('#6e322b');
+const brickTexSlate = createBrickTexture('#3a4859');
+const woodTex = createWoodTexture();
+const winLitTex = createWindowTexture(true);
+const winDarkTex = createWindowTexture(false);
+
+const roofMatRed = new THREE.MeshStandardMaterial({ color: 0x7a2b24, roughness: 0.75 });
+const roofMatSnow = new THREE.MeshStandardMaterial({ color: 0xd9e3ee, roughness: 0.85 });
+const timberMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.82 });
+const doorMat = new THREE.MeshStandardMaterial({ color: 0x3b2316, roughness: 0.7 });
+const smokeMat = new THREE.MeshBasicMaterial({
+  color: 0xcfd8e3,
+  transparent: true,
+  opacity: 0.28,
+  depthWrite: false
+});
+
+function createBuilding({ x, z, w, d, h, rotY = 0, brick = 'red', withSmoke = true }) {
+  const bGroup = new THREE.Group();
+  const baseY = getTerrainHeight(x, z);
+  bGroup.position.set(x, baseY, z);
+  bGroup.rotation.y = rotY;
+
+  const plinth = new THREE.Mesh(new THREE.BoxGeometry(w + 0.8, 0.7, d + 0.8), curbMat);
+  plinth.position.y = 0.35;
+  plinth.receiveShadow = true;
+  plinth.castShadow = true;
+  bGroup.add(plinth);
+
+  const wallMat = new THREE.MeshStandardMaterial({
+    map: brick === 'red' ? brickTexRed : brickTexSlate,
+    roughness: 0.82
+  });
+  const walls = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
+  walls.position.y = 0.7 + h * 0.5;
+  walls.castShadow = true;
+  walls.receiveShadow = true;
+  bGroup.add(walls);
+
+  const roofH = Math.min(4.2, Math.max(2.2, w * 0.28));
+  const roofGeo = new THREE.ConeGeometry(Math.hypot(w, d) * 0.54, roofH, 4);
   roofGeo.rotateY(Math.PI / 4);
-  const roof = new THREE.Mesh(
-    roofGeo,
-    new THREE.MeshStandardMaterial({ color: roofHex, roughness: 0.85 })
-  );
-  roof.position.y = h + 1.4;
+  const roof = new THREE.Mesh(roofGeo, brick === 'red' ? roofMatSnow : roofMatRed);
+  roof.position.y = 0.7 + h + roofH * 0.5;
   roof.castShadow = true;
-  g.add(roof);
+  bGroup.add(roof);
 
-  const door = new THREE.Mesh(
-    new THREE.BoxGeometry(1.3, 2.3, 0.25),
-    new THREE.MeshStandardMaterial({ color: 0x4a2e1b })
-  );
-  door.position.set(0, 1.15, d / 2 + 0.08);
-  g.add(door);
+  const door = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.7, 0.28), doorMat);
+  door.position.set(0, 0.7 + 1.35, d * 0.5 + 0.1);
+  bGroup.add(door);
 
-  const winMat = new THREE.MeshBasicMaterial({ color: 0xf2be63 });
-  [-w * 0.28, w * 0.28].forEach((wx) => {
-    const win = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.2, 0.2), winMat);
-    win.position.set(wx, h * 0.55, d / 2 + 0.06);
-    g.add(win);
+  const winGeo = new THREE.PlaneGeometry(1.55, 1.65);
+  const winMatLit = new THREE.MeshBasicMaterial({ map: winLitTex });
+  const winMatDark = new THREE.MeshBasicMaterial({ map: winDarkTex });
+
+  const cols = Math.max(1, Math.floor((w - 3) / 3.4));
+  for (let c = 0; c < cols; c++) {
+    const wx = -((cols - 1) * 3.4) * 0.5 + c * 3.4;
+    if (Math.abs(wx) < 1.3) continue;
+    const mat = (c + Math.round(x)) % 3 === 0 ? winMatDark : winMatLit;
+    const wFront = new THREE.Mesh(winGeo, mat);
+    wFront.position.set(wx, 0.7 + 2.4, d * 0.5 + 0.04);
+    bGroup.add(wFront);
+
+    const wBack = new THREE.Mesh(winGeo, mat);
+    wBack.rotation.y = Math.PI;
+    wBack.position.set(wx, 0.7 + 2.4, -d * 0.5 - 0.04);
+    bGroup.add(wBack);
+  }
+
+  const chimney = new THREE.Mesh(new THREE.BoxGeometry(1.1, 3.2, 1.1), timberMat);
+  chimney.position.set(w * 0.26, 0.7 + h + roofH * 0.55, -d * 0.15);
+  chimney.castShadow = true;
+  bGroup.add(chimney);
+
+  if (withSmoke) {
+    const worldChimney = new THREE.Vector3();
+    bGroup.updateMatrixWorld(true);
+    chimney.getWorldPosition(worldChimney);
+    for (let s = 0; s < 3; s++) {
+      const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(0.65 + s * 0.25, 0), smokeMat);
+      puff.position.set(worldChimney.x, worldChimney.y + 1.8 + s * 1.4, worldChimney.z);
+      worldGroup.add(puff);
+      chimneySmokes.push({
+        mesh: puff,
+        baseX: worldChimney.x,
+        baseY: worldChimney.y + 1.7,
+        baseZ: worldChimney.z,
+        phase: s * 0.33 + (Math.abs(x + z) % 1)
+      });
+    }
+  }
+
+  worldGroup.add(bGroup);
+  colliders.push({ x, z, r: Math.max(w, d) * 0.52 });
+}
+
+const buildingSpecs = [
+  { x: -34, z: -28, w: 12, d: 10, h: 7.5, rotY: 0, brick: 'red' },
+  { x: 36, z: -26, w: 13, d: 11, h: 8.5, rotY: 0, brick: 'slate' },
+  { x: -38, z: 34, w: 11, d: 10, h: 6.5, rotY: 0, brick: 'slate' },
+  { x: 38, z: 36, w: 12, d: 10, h: 7.0, rotY: 0, brick: 'red' },
+  { x: -145, z: 12, w: 10, d: 8, h: 4.8, rotY: 0.15, brick: 'red' },
+  { x: -185, z: 16, w: 10, d: 8, h: 4.8, rotY: -0.15, brick: 'slate' },
+  { x: -145, z: 56, w: 10, d: 8, h: 5.0, rotY: -0.1, brick: 'slate' },
+  { x: -185, z: 58, w: 10, d: 8, h: 5.0, rotY: 0.1, brick: 'red' },
+  { x: 145, z: 5, w: 11, d: 9, h: 5.5, rotY: 0, brick: 'red' },
+  { x: 192, z: 10, w: 11, d: 9, h: 5.5, rotY: 0, brick: 'slate' },
+  { x: 22, z: -252, w: 16, d: 14, h: 9.5, rotY: 0, brick: 'red' },
+  { x: -28, z: -258, w: 13, d: 11, h: 7.5, rotY: 0.08, brick: 'slate' },
+  { x: 265, z: -185, w: 12, d: 10, h: 5.8, rotY: -0.25, brick: 'red' }
+];
+buildingSpecs.forEach(createBuilding);
+
+const trunkMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.88 });
+const pineMat1 = new THREE.MeshStandardMaterial({ color: 0x1e3f2c, roughness: 0.84 });
+const pineMat2 = new THREE.MeshStandardMaterial({ color: 0x264d36, roughness: 0.84 });
+const pineSnowMat = new THREE.MeshStandardMaterial({ color: 0xd8e3ee, roughness: 0.86 });
+
+function createPineTree(x, z, scale = 1, hasSnow = true) {
+  const g = new THREE.Group();
+  const y = getTerrainHeight(x, z);
+  g.position.set(x, y, z);
+
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28 * scale, 0.45 * scale, 2.4 * scale, 7), trunkMat);
+  trunk.position.y = 1.2 * scale;
+  trunk.castShadow = true;
+  g.add(trunk);
+
+  const layers = [
+    { r: 2.5, h: 3.4, y: 3.3, mat: pineMat1 },
+    { r: 2.0, h: 3.0, y: 5.1, mat: pineMat2 },
+    { r: 1.4, h: 2.5, y: 6.7, mat: pineMat1 }
+  ];
+  layers.forEach((l) => {
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(l.r * scale, l.h * scale, 7), l.mat);
+    cone.position.y = l.y * scale;
+    cone.castShadow = true;
+    cone.receiveShadow = true;
+    g.add(cone);
+
+    if (hasSnow) {
+      const cap = new THREE.Mesh(
+        new THREE.ConeGeometry(l.r * 0.72 * scale, l.h * 0.34 * scale, 7),
+        pineSnowMat
+      );
+      cap.position.y = (l.y + l.h * 0.32) * scale;
+      g.add(cap);
+    }
   });
 
-  scene.add(g);
-  blockers.push({ x, z, r: Math.max(w, d) * 0.52 });
+  worldGroup.add(g);
+  colliders.push({ x, z, r: 1.15 * scale });
 }
 
-makeHouse(-32, -26, 11, 9, 6.5, 0x8c3b32, 0xd8e2ec);
-makeHouse(34, -26, 12, 10, 7.2, 0x455a70, 0x7c2d25);
-makeHouse(-34, 32, 10, 9, 5.8, 0x455a70, 0xd8e2ec);
-makeHouse(34, 32, 11, 9, 6.2, 0x8c3b32, 0x7c2d25);
-makeHouse(-150, 12, 9, 7, 4.5, 0x8c3b32, 0xd8e2ec);
-makeHouse(-180, 42, 9, 7, 4.5, 0x455a70, 0x7c2d25);
-makeHouse(150, 8, 10, 8, 5.0, 0x8c3b32, 0xd8e2ec);
-makeHouse(182, 36, 10, 8, 5.0, 0x455a70, 0x7c2d25);
-makeHouse(22, -250, 15, 12, 8.5, 0x992e26, 0xe3ebf2);
-makeHouse(-24, -252, 11, 9, 6.5, 0x3b4d61, 0x8c2d25);
-
-const poleMat = new THREE.MeshStandardMaterial({ color: 0x2a313b, metalness: 0.6, roughness: 0.4 });
-const bulbMat = new THREE.MeshBasicMaterial({ color: 0xffcf75 });
-const lampSpots = [
-  [-14, 8], [14, 8], [-14, -30], [14, -30],
-  [-145, 25], [145, 20], [-8, -240], [22, -240]
-];
-for (const [lx, lz] of lampSpots) {
-  const lg = new THREE.Group();
-  lg.position.set(lx, groundY(lx, lz), lz);
-  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 4.8, 6), poleMat);
-  post.position.y = 2.4;
-  const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.24, 0.3), bulbMat);
-  bulb.position.set(0.35, 4.8, 0);
-  lg.add(post, bulb);
-  scene.add(lg);
-}
-
-const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4d3221, roughness: 0.9 });
-const leafMatA = new THREE.MeshStandardMaterial({ color: 0x224731, roughness: 0.85 });
-const leafMatB = new THREE.MeshStandardMaterial({ color: 0x2b573d, roughness: 0.85 });
-
-function makeTree(x, z, sc = 1) {
-  const tg = new THREE.Group();
-  tg.position.set(x, groundY(x, z), z);
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.25 * sc, 0.4 * sc, 2.2 * sc, 6), trunkMat);
-  trunk.position.y = 1.1 * sc;
-  trunk.castShadow = true;
-  tg.add(trunk);
-
-  const c1 = new THREE.Mesh(new THREE.ConeGeometry(2.3 * sc, 3.0 * sc, 7), leafMatA);
-  c1.position.y = 3.1 * sc;
-  c1.castShadow = true;
-  const c2 = new THREE.Mesh(new THREE.ConeGeometry(1.75 * sc, 2.6 * sc, 7), leafMatB);
-  c2.position.y = 4.7 * sc;
-  c2.castShadow = true;
-  const c3 = new THREE.Mesh(new THREE.ConeGeometry(1.2 * sc, 2.1 * sc, 7), leafMatA);
-  c3.position.y = 6.1 * sc;
-  c3.castShadow = true;
-  tg.add(c1, c2, c3);
-
-  scene.add(tg);
-  blockers.push({ x, z, r: 1.1 * sc });
-}
-
-let seed = 42;
-function rng() {
-  seed = (seed * 16807) % 2147483647;
-  return (seed - 1) / 2147483646;
-}
-
-for (let i = 0; i < 140; i++) {
-  let tx = (rng() - 0.5) * 820;
-  let tz = (rng() - 0.5) * 820;
-  if (i < 45) {
-    tx = -240 + (rng() - 0.5) * 140;
-    tz = 230 + (rng() - 0.5) * 140;
+function isOnRoad(x, z) {
+  for (const s of roadSegments) {
+    const dx = s.x2 - s.x1;
+    const dz = s.z2 - s.z1;
+    const lenSq = dx * dx + dz * dz;
+    const t = Math.max(0, Math.min(1, ((x - s.x1) * dx + (z - s.z1) * dz) / lenSq));
+    const px = s.x1 + t * dx;
+    const pz = s.z1 + t * dz;
+    if (Math.hypot(x - px, z - pz) < s.w * 0.72 + 3.5) return true;
   }
-  if (Math.hypot(tx, tz) < 26 || Math.hypot(tx, tz - 185) < 75) continue;
-  let bad = false;
-  for (const b of blockers) {
-    if (Math.hypot(tx - b.x, tz - b.z) < b.r + 3.5) {
-      bad = true;
+  return false;
+}
+
+let seedVal = 1337;
+function rand() {
+  seedVal = (seedVal * 16807) % 2147483647;
+  return (seedVal - 1) / 2147483646;
+}
+
+for (let i = 0; i < 165; i++) {
+  let tx = 0;
+  let tz = 0;
+  if (i < 55) {
+    const ang = rand() * Math.PI * 2;
+    const rad = 18 + rand() * 115;
+    tx = -245 + Math.cos(ang) * rad;
+    tz = 235 + Math.sin(ang) * rad;
+  } else {
+    tx = (rand() - 0.5) * 860;
+    tz = (rand() - 0.5) * 860;
+  }
+  if (Math.hypot(tx, tz) < 28) continue;
+  if (Math.hypot(tx, tz - 185) < 78) continue;
+  if (isOnRoad(tx, tz)) continue;
+  let tooClose = false;
+  for (const c of colliders) {
+    if (Math.hypot(tx - c.x, tz - c.z) < c.r + 3.5) {
+      tooClose = true;
       break;
     }
   }
-  if (!bad) makeTree(tx, tz, 0.85 + rng() * 0.65);
+  if (tooClose) continue;
+  createPineTree(tx, tz, 0.85 + rand() * 0.75, true);
 }
 
-const caveX = -370;
-const caveZ = -360;
-const caveY = groundY(caveX, caveZ);
+const plazaTreeGroup = new THREE.Group();
+const plazaY = getTerrainHeight(0, -14);
+plazaTreeGroup.position.set(0, plazaY, -14);
+const mainTrunk = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.85, 3.6, 8), trunkMat);
+mainTrunk.position.y = 1.8;
+mainTrunk.castShadow = true;
+plazaTreeGroup.add(mainTrunk);
+
+[
+  { r: 4.4, h: 4.6, y: 4.8 },
+  { r: 3.4, h: 4.0, y: 7.4 },
+  { r: 2.3, h: 3.3, y: 9.7 },
+  { r: 1.3, h: 2.5, y: 11.6 }
+].forEach((c, idx) => {
+  const mesh = new THREE.Mesh(
+    new THREE.ConeGeometry(c.r, c.h, 8),
+    idx % 2 === 0 ? pineMat1 : pineMat2
+  );
+  mesh.position.y = c.y;
+  mesh.castShadow = true;
+  plazaTreeGroup.add(mesh);
+});
+
+const bulbColors = [0xe0483b, 0xe8b04b, 0x67b8e3, 0xe8e4d8];
+for (let b = 0; b < 24; b++) {
+  const ang = b * 1.15;
+  const hFrac = b / 24;
+  const rad = (4.2 - hFrac * 2.9) * 0.95;
+  const bulb = new THREE.Mesh(
+    new THREE.SphereGeometry(0.16, 8, 8),
+    new THREE.MeshBasicMaterial({ color: bulbColors[b % bulbColors.length] })
+  );
+  bulb.position.set(Math.cos(ang) * rad, 3.4 + hFrac * 8.2, Math.sin(ang) * rad);
+  plazaTreeGroup.add(bulb);
+}
+
+const starTop = new THREE.Mesh(
+  new THREE.OctahedronGeometry(0.75, 0),
+  new THREE.MeshBasicMaterial({ color: 0xf4c562 })
+);
+starTop.position.y = 13.3;
+plazaTreeGroup.add(starTop);
+worldGroup.add(plazaTreeGroup);
+colliders.push({ x: 0, z: -14, r: 2.4 });
+
+const caveX = -375;
+const caveZ = -365;
+const caveY = getTerrainHeight(caveX, caveZ);
 const caveGroup = new THREE.Group();
 caveGroup.position.set(caveX, caveY, caveZ);
 
-const rockMat = new THREE.MeshStandardMaterial({ color: 0x3d4652, roughness: 0.9 });
-for (let i = 0; i < 8; i++) {
-  const a = (i / 8) * Math.PI * 1.6;
-  const rk = new THREE.Mesh(new THREE.DodecahedronGeometry(2.6 + (i % 2), 0), rockMat);
-  rk.position.set(Math.cos(a) * 7.5, 2.0, Math.sin(a) * 7.5);
-  rk.castShadow = true;
-  caveGroup.add(rk);
+const rockMat = new THREE.MeshStandardMaterial({ color: 0x3b4450, roughness: 0.9 });
+for (let r = 0; r < 9; r++) {
+  const a = (r / 9) * Math.PI * 1.65 - 0.5;
+  const rx = Math.cos(a) * 8.5;
+  const rz = Math.sin(a) * 8.5;
+  const boulder = new THREE.Mesh(new THREE.DodecahedronGeometry(2.8 + (r % 3), 1), rockMat);
+  boulder.position.set(rx, 2.2 + (r % 2) * 1.4, rz);
+  boulder.castShadow = true;
+  boulder.receiveShadow = true;
+  caveGroup.add(boulder);
 }
 
-const ped = new THREE.Mesh(
-  new THREE.CylinderGeometry(1.0, 1.3, 1.2, 8),
-  new THREE.MeshStandardMaterial({ color: 0x2b3542, metalness: 0.5 })
+const beaconPedestal = new THREE.Mesh(
+  new THREE.CylinderGeometry(1.1, 1.5, 1.3, 8),
+  new THREE.MeshStandardMaterial({ color: 0x2a3441, metalness: 0.6, roughness: 0.4 })
 );
-ped.position.y = 0.6;
-caveGroup.add(ped);
+beaconPedestal.position.set(0, 0.65, 0);
+caveGroup.add(beaconPedestal);
 
-const beaconCrystal = new THREE.Mesh(
-  new THREE.OctahedronGeometry(1.05, 0),
-  new THREE.MeshStandardMaterial({ color: 0x82d8ff, emissive: 0x2c89bd, emissiveIntensity: 0.7 })
-);
-beaconCrystal.scale.set(0.8, 1.5, 0.8);
-beaconCrystal.position.y = 2.3;
+const beaconCrystalMat = new THREE.MeshStandardMaterial({
+  color: 0x7fd4ff,
+  emissive: 0x2d8ec4,
+  emissiveIntensity: 0.7,
+  roughness: 0.15,
+  metalness: 0.2
+});
+const beaconCrystal = new THREE.Mesh(new THREE.OctahedronGeometry(1.15, 0), beaconCrystalMat);
+beaconCrystal.scale.set(0.85, 1.65, 0.85);
+beaconCrystal.position.set(0, 2.55, 0);
 caveGroup.add(beaconCrystal);
-scene.add(caveGroup);
 
-function makePerson({ coat = 0x2f4b6e, pants = 0x1d232b, skin = 0xdba782, hat = 0xa82e26, beard = false, snowman = false, sc = 1 }) {
+worldGroup.add(caveGroup);
+const BEACON_POS = new THREE.Vector3(caveX, caveY, caveZ);
+
+/* ============================================================================
+   5. ARTICULATED LOW-POLY CHARACTERS (PLAYER & REQUIRED NPCS)
+   ============================================================================ */
+function createCharacterRig({
+  coatColor = 0x2f4868,
+  pantsColor = 0x1e2530,
+  skinColor = 0xd9a782,
+  hatColor = 0x9e2b25,
+  scarfColor = 0xb8352d,
+  hasBeard = false,
+  isSnowman = false,
+  scale = 1
+}) {
   const root = new THREE.Group();
-  root.scale.setScalar(sc);
+  root.scale.setScalar(scale);
 
-  if (snowman) {
-    const sMat = new THREE.MeshStandardMaterial({ color: 0xe6eef6, roughness: 0.85 });
-    const b1 = new THREE.Mesh(new THREE.SphereGeometry(1.0, 10, 10), sMat);
-    b1.position.y = 1.0;
+  if (isSnowman) {
+    const snowM = new THREE.MeshStandardMaterial({ color: 0xe6eef6, roughness: 0.85 });
+    const coalM = new THREE.MeshStandardMaterial({ color: 0x1b2028, roughness: 0.7 });
+    const carrotM = new THREE.MeshStandardMaterial({ color: 0xd96b27, roughness: 0.6 });
+    const hatM = new THREE.MeshStandardMaterial({ color: 0x1e232b, roughness: 0.6 });
+
+    const b1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.05, 1), snowM);
+    b1.position.y = 1.05;
     b1.castShadow = true;
-    const b2 = new THREE.Mesh(new THREE.SphereGeometry(0.72, 10, 10), sMat);
-    b2.position.y = 2.35;
+    root.add(b1);
+
+    const b2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.76, 1), snowM);
+    b2.position.y = 2.45;
     b2.castShadow = true;
+    root.add(b2);
+
     const headPivot = new THREE.Group();
-    headPivot.position.y = 3.35;
-    const hd = new THREE.Mesh(new THREE.SphereGeometry(0.5, 10, 10), sMat);
-    hd.castShadow = true;
-    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.45, 6), new THREE.MeshStandardMaterial({ color: 0xd96b27 }));
+    headPivot.position.y = 3.55;
+    const head = new THREE.Mesh(new THREE.DodecahedronGeometry(0.55, 1), snowM);
+    head.castShadow = true;
+    headPivot.add(head);
+
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.55, 6), carrotM);
     nose.rotation.x = Math.PI / 2;
-    nose.position.set(0, 0, 0.62);
-    const topHat = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.42, 0.6, 8), new THREE.MeshStandardMaterial({ color: 0x1e2329 }));
-    topHat.position.y = 0.68;
-    headPivot.add(hd, nose, topHat);
-    root.add(b1, b2, headPivot);
-    return { root, headPivot, armL: new THREE.Group(), armR: new THREE.Group(), legL: new THREE.Group(), legR: new THREE.Group(), snowman: true };
+    nose.position.set(0, -0.02, 0.68);
+    headPivot.add(nose);
+
+    const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 6), coalM);
+    eyeL.position.set(-0.18, 0.14, 0.48);
+    const eyeR = eyeL.clone();
+    eyeR.position.x = 0.18;
+    headPivot.add(eyeL, eyeR);
+
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.08, 10), hatM);
+    brim.position.y = 0.48;
+    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.48, 0.65, 10), hatM);
+    crown.position.y = 0.82;
+    headPivot.add(brim, crown);
+    root.add(headPivot);
+
+    const leftArmPivot = new THREE.Group();
+    leftArmPivot.position.set(-0.72, 2.55, 0);
+    const stickL = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 1.15, 5), trunkMat);
+    stickL.rotation.z = 1.05;
+    stickL.position.x = -0.5;
+    leftArmPivot.add(stickL);
+
+    const rightArmPivot = new THREE.Group();
+    rightArmPivot.position.set(0.72, 2.55, 0);
+    const stickR = stickL.clone();
+    stickR.rotation.z = -1.05;
+    stickR.position.x = 0.5;
+    rightArmPivot.add(stickR);
+    root.add(leftArmPivot, rightArmPivot);
+
+    return {
+      root,
+      headPivot,
+      leftArmPivot,
+      rightArmPivot,
+      leftLegPivot: new THREE.Group(),
+      rightLegPivot: new THREE.Group(),
+      isSnowman: true
+    };
   }
 
-  const coatMat = new THREE.MeshStandardMaterial({ color: coat, roughness: 0.8 });
-  const pantsMat = new THREE.MeshStandardMaterial({ color: pants, roughness: 0.85 });
-  const skinMat = new THREE.MeshStandardMaterial({ color: skin, roughness: 0.75 });
-  const hatMat = new THREE.MeshStandardMaterial({ color: hat, roughness: 0.75 });
+  const coatMat = new THREE.MeshStandardMaterial({ color: coatColor, roughness: 0.78 });
+  const pantsMat = new THREE.MeshStandardMaterial({ color: pantsColor, roughness: 0.85 });
+  const skinMat = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.72 });
+  const hatMat = new THREE.MeshStandardMaterial({ color: hatColor, roughness: 0.75 });
+  const scarfMat = new THREE.MeshStandardMaterial({ color: scarfColor, roughness: 0.78 });
+  const trimMat = new THREE.MeshStandardMaterial({ color: 0xe3e8ef, roughness: 0.85 });
 
-  const body = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.9, 0.44), coatMat);
-  body.position.y = 1.25;
-  body.castShadow = true;
-  root.add(body);
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.92, 0.46), coatMat);
+  torso.position.y = 1.26;
+  torso.castShadow = true;
+  root.add(torso);
+
+  const scarf = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.2, 0.52), scarfMat);
+  scarf.position.y = 1.72;
+  root.add(scarf);
 
   const headPivot = new THREE.Group();
-  headPivot.position.y = 1.75;
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.54, 0.52), skinMat);
-  head.position.y = 0.27;
+  headPivot.position.y = 1.82;
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.56, 0.54), skinMat);
+  head.position.y = 0.28;
   head.castShadow = true;
   headPivot.add(head);
 
-  if (beard) {
-    const beardMesh = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.38, 0.22), new THREE.MeshStandardMaterial({ color: 0xe6ecf2 }));
-    beardMesh.position.set(0, 0.1, 0.22);
-    headPivot.add(beardMesh);
+  if (hasBeard) {
+    const beard = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.42, 0.24), trimMat);
+    beard.position.set(0, 0.1, 0.24);
+    headPivot.add(beard);
   }
 
-  const cap = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.58, 8), hatMat);
-  cap.position.set(0, 0.78, 0);
-  cap.castShadow = true;
-  headPivot.add(cap);
+  const hatBase = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.37, 0.14, 10), trimMat);
+  hatBase.position.set(0, 0.56, 0);
+  const hatCone = new THREE.Mesh(new THREE.ConeGeometry(0.35, 0.62, 10), hatMat);
+  hatCone.position.set(0, 0.9, -0.04);
+  hatCone.rotation.x = -0.22;
+  hatCone.castShadow = true;
+  const pom = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), trimMat);
+  pom.position.set(0, 1.18, -0.13);
+  headPivot.add(hatBase, hatCone, pom);
   root.add(headPivot);
 
-  const armL = new THREE.Group();
-  armL.position.set(-0.48, 1.62, 0);
-  const aMeshL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.74, 0.24), coatMat);
-  aMeshL.position.y = -0.32;
-  aMeshL.castShadow = true;
-  armL.add(aMeshL);
+  const leftArmPivot = new THREE.Group();
+  leftArmPivot.position.set(-0.5, 1.64, 0);
+  const armL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.78, 0.26), coatMat);
+  armL.position.y = -0.34;
+  armL.castShadow = true;
+  const gloveL = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.18, 0.27), scarfMat);
+  gloveL.position.y = -0.74;
+  leftArmPivot.add(armL, gloveL);
+  root.add(leftArmPivot);
 
-  const armR = new THREE.Group();
-  armR.position.set(0.48, 1.62, 0);
-  const aMeshR = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.74, 0.24), coatMat);
-  aMeshR.position.y = -0.32;
-  aMeshR.castShadow = true;
-  armR.add(aMeshR);
-  root.add(armL, armR);
+  const rightArmPivot = new THREE.Group();
+  rightArmPivot.position.set(0.5, 1.64, 0);
+  const armR = armL.clone();
+  const gloveR = gloveL.clone();
+  rightArmPivot.add(armR, gloveR);
+  root.add(rightArmPivot);
 
-  const legL = new THREE.Group();
-  legL.position.set(-0.18, 0.8, 0);
-  const lMeshL = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.76, 0.28), pantsMat);
-  lMeshL.position.y = -0.38;
-  lMeshL.castShadow = true;
-  legL.add(lMeshL);
+  const leftLegPivot = new THREE.Group();
+  leftLegPivot.position.set(-0.19, 0.8, 0);
+  const legL = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.76, 0.3), pantsMat);
+  legL.position.y = -0.38;
+  legL.castShadow = true;
+  const bootL = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.16, 0.38), doorMat);
+  bootL.position.set(0, -0.74, 0.04);
+  leftLegPivot.add(legL, bootL);
+  root.add(leftLegPivot);
 
-  const legR = new THREE.Group();
-  legR.position.set(0.18, 0.8, 0);
-  const lMeshR = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.76, 0.28), pantsMat);
-  lMeshR.position.y = -0.38;
-  lMeshR.castShadow = true;
-  legR.add(lMeshR);
-  root.add(legL, legR);
+  const rightLegPivot = new THREE.Group();
+  rightLegPivot.position.set(0.19, 0.8, 0);
+  const legR = legL.clone();
+  const bootR = bootL.clone();
+  rightLegPivot.add(legR, bootR);
+  root.add(rightLegPivot);
 
-  return { root, headPivot, armL, armR, legL, legR, snowman: false };
+  return {
+    root,
+    headPivot,
+    leftArmPivot,
+    rightArmPivot,
+    leftLegPivot,
+    rightLegPivot,
+    isSnowman: false
+  };
 }
 
-function stepRig(rig, moving, t, riding = false) {
-  if (rig.snowman) {
-    rig.headPivot.rotation.y = Math.sin(t) * 0.2;
+function animateCharacterRig(rig, speedNorm, time, isInVehicle = false) {
+  if (rig.isSnowman) {
+    rig.headPivot.rotation.y = Math.sin(time * 1.1) * 0.25;
+    rig.leftArmPivot.rotation.z = Math.sin(time * 1.6) * 0.08;
+    rig.rightArmPivot.rotation.z = -Math.sin(time * 1.6) * 0.08;
     return;
   }
-  if (riding) {
-    rig.legL.rotation.x = -1.1;
-    rig.legR.rotation.x = -1.1;
+  if (isInVehicle) {
+    rig.leftLegPivot.rotation.x = -1.25;
+    rig.rightLegPivot.rotation.x = -1.25;
+    rig.leftArmPivot.rotation.x = -0.55;
+    rig.rightArmPivot.rotation.x = -0.55;
     return;
   }
-  const s = moving ? Math.sin(t * 10) * 0.7 : 0;
-  rig.legL.rotation.x = s;
-  rig.legR.rotation.x = -s;
-  rig.armL.rotation.x = -s * 0.8;
-  rig.armR.rotation.x = s * 0.8;
+  if (speedNorm > 0.05) {
+    const swing = Math.sin(time * 11) * Math.min(1, speedNorm) * 0.75;
+    rig.leftLegPivot.rotation.x = swing;
+    rig.rightLegPivot.rotation.x = -swing;
+    rig.leftArmPivot.rotation.x = -swing * 0.85;
+    rig.rightArmPivot.rotation.x = swing * 0.85;
+    rig.headPivot.rotation.x = Math.abs(Math.cos(time * 11)) * 0.06;
+  } else {
+    rig.leftLegPivot.rotation.x = THREE.MathUtils.lerp(rig.leftLegPivot.rotation.x, 0, 0.15);
+    rig.rightLegPivot.rotation.x = THREE.MathUtils.lerp(rig.rightLegPivot.rotation.x, 0, 0.15);
+    rig.leftArmPivot.rotation.x = THREE.MathUtils.lerp(rig.leftArmPivot.rotation.x, Math.sin(time * 1.8) * 0.05, 0.15);
+    rig.rightArmPivot.rotation.x = THREE.MathUtils.lerp(rig.rightArmPivot.rotation.x, -Math.sin(time * 1.8) * 0.05, 0.15);
+    rig.headPivot.rotation.x = 0;
+  }
 }
 
-const player = makePerson({ coat: 0x2c4a6e, pants: 0x1d242e, skin: 0xdba782, hat: 0xa82e26 });
-player.root.position.set(10, groundY(10, 14), 14);
-scene.add(player.root);
+const playerRig = createCharacterRig({
+  coatColor: 0x2b4768,
+  pantsColor: 0x1d232d,
+  skinColor: 0xdba884,
+  hatColor: 0xa82e26,
+  scarfColor: 0xc43c33,
+  scale: 1
+});
+const startY = getTerrainHeight(12, 16);
+playerRig.root.position.set(12, startY, 16);
+scene.add(playerRig.root);
 
+const launcherGroup = new THREE.Group();
+const barrelMat = new THREE.MeshStandardMaterial({ color: 0x343d48, metalness: 0.6, roughness: 0.35 });
+const stripeMat = new THREE.MeshStandardMaterial({ color: 0xb8332a, roughness: 0.5 });
+const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.72, 10), barrelMat);
+barrel.rotation.x = Math.PI / 2;
+barrel.position.set(0, -0.34, 0.28);
+const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.135, 0.14, 10), stripeMat);
+stripe.rotation.x = Math.PI / 2;
+stripe.position.set(0, -0.34, 0.42);
+launcherGroup.add(barrel, stripe);
+playerRig.rightArmPivot.add(launcherGroup);
+
+/* ============================================================================
+   6. VEHICLES (SLEIGH, GIFT VAN, SNOWMOBILE) WITH DEBOUNCED [F] SYSTEM
+   ============================================================================ */
 const vehicles = [];
-function makeVehicle(name, kind, x, z, yaw = 0) {
+
+function createVehicle({ id, name, kind, x, z, yaw = 0 }) {
   const root = new THREE.Group();
-  root.position.set(x, groundY(x, z), z);
+  const y = getTerrainHeight(x, z);
+  root.position.set(x, y, z);
   root.rotation.y = yaw;
+
   const wheels = [];
+  const skis = [];
+  const headBeamTarget = new THREE.Object3D();
+  headBeamTarget.position.set(0, 0.6, 16);
+  root.add(headBeamTarget);
+
+  const headLight = new THREE.SpotLight(0xffe4b5, 24, 38, Math.PI * 0.24, 0.55, 1.3);
+  headLight.position.set(0, 1.3, 1.6);
+  headLight.target = headBeamTarget;
+  root.add(headLight);
 
   if (kind === 'sleigh') {
-    const body = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.85, 3.0), new THREE.MeshStandardMaterial({ color: 0x8f241e }));
-    body.position.y = 0.9;
-    body.castShadow = true;
-    const skMat = new THREE.MeshStandardMaterial({ color: 0xc9a24b, metalness: 0.6 });
-    const sk1 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 3.4), skMat);
-    sk1.position.set(-0.9, 0.12, 0);
-    const sk2 = sk1.clone();
-    sk2.position.x = 0.9;
-    root.add(body, sk1, sk2);
+    const runnerMat = new THREE.MeshStandardMaterial({ color: 0xb89648, metalness: 0.75, roughness: 0.28 });
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0x8f241e, roughness: 0.55 });
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0xd4ae58, metalness: 0.65, roughness: 0.3 });
+
+    [-0.95, 0.95].forEach((rx) => {
+      const runner = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 3.6), runnerMat);
+      runner.position.set(rx, 0.12, 0);
+      runner.castShadow = true;
+      root.add(runner);
+      skis.push(runner);
+
+      for (let s = -1; s <= 1; s += 2) {
+        const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.55, 6), runnerMat);
+        strut.position.set(rx, 0.36, s * 1.05);
+        root.add(strut);
+      }
+    });
+
+    const tub = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.85, 3.1), bodyMat);
+    tub.position.set(0, 0.95, -0.05);
+    tub.castShadow = true;
+    root.add(tub);
+
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.14, 3.22), trimMat);
+    rail.position.set(0, 1.4, -0.05);
+    root.add(rail);
   } else if (kind === 'van') {
-    const cargo = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.0, 3.2), new THREE.MeshStandardMaterial({ color: 0x8a2822 }));
-    cargo.position.set(0, 1.5, -0.4);
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0x8b2822, roughness: 0.62 });
+    const cabMat = new THREE.MeshStandardMaterial({ color: 0xd8e0e8, roughness: 0.65 });
+    const glassMat = new THREE.MeshStandardMaterial({ color: 0x26384a, roughness: 0.15, metalness: 0.5 });
+    const tireMat = new THREE.MeshStandardMaterial({ color: 0x181c22, roughness: 0.88 });
+
+    const cargo = new THREE.Mesh(new THREE.BoxGeometry(2.25, 2.05, 3.3), bodyMat);
+    cargo.position.set(0, 1.55, -0.45);
     cargo.castShadow = true;
-    const cab = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.4, 1.4), new THREE.MeshStandardMaterial({ color: 0xd8e0e8 }));
-    cab.position.set(0, 1.2, 1.8);
+    root.add(cargo);
+
+    const cab = new THREE.Mesh(new THREE.BoxGeometry(2.15, 1.45, 1.45), cabMat);
+    cab.position.set(0, 1.25, 1.85);
     cab.castShadow = true;
-    root.add(cargo, cab);
-    const wMat = new THREE.MeshStandardMaterial({ color: 0x191d24 });
-    const wGeo = new THREE.CylinderGeometry(0.55, 0.55, 0.32, 12);
-    wGeo.rotateZ(Math.PI / 2);
-    [[-1.1, 0.55, 1.7], [1.1, 0.55, 1.7], [-1.1, 0.55, -1.3], [1.1, 0.55, -1.3]].forEach(([wx, wy, wz]) => {
-      const w = new THREE.Mesh(wGeo, wMat);
+    root.add(cab);
+
+    const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.65, 0.12), glassMat);
+    windshield.position.set(0, 1.58, 2.55);
+    root.add(windshield);
+
+    const wCoords = [
+      [-1.12, 0.58, 1.75],
+      [1.12, 0.58, 1.75],
+      [-1.12, 0.58, -1.35],
+      [1.12, 0.58, -1.35]
+    ];
+    wCoords.forEach(([wx, wy, wz]) => {
+      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.34, 14), tireMat);
+      w.rotation.z = Math.PI / 2;
       w.position.set(wx, wy, wz);
       w.castShadow = true;
       root.add(w);
       wheels.push(w);
     });
-  } else {
-    const hull = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.6, 2.3), new THREE.MeshStandardMaterial({ color: 0xd9892b }));
-    hull.position.y = 0.65;
-    hull.castShadow = true;
-    const skiMat = new THREE.MeshStandardMaterial({ color: 0x36414f });
-    const s1 = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.08, 1.4), skiMat);
-    s1.position.set(-0.55, 0.12, 0.8);
-    const s2 = s1.clone();
-    s2.position.x = 0.55;
-    root.add(hull, s1, s2);
+  } else if (kind === 'snowmobile') {
+    const hullMat = new THREE.MeshStandardMaterial({ color: 0xd98a2b, roughness: 0.5 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x1c2129, roughness: 0.75 });
+    const skiMat = new THREE.MeshStandardMaterial({ color: 0x394554, metalness: 0.5, roughness: 0.4 });
+
+    const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.58, 2.35), hullMat);
+    chassis.position.set(0, 0.68, 0.05);
+    chassis.castShadow = true;
+    root.add(chassis);
+
+    const track = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.32, 1.55), darkMat);
+    track.position.set(0, 0.32, -0.45);
+    root.add(track);
+
+    [-0.58, 0.58].forEach((sx) => {
+      const ski = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.08, 1.45), skiMat);
+      ski.position.set(sx, 0.12, 0.85);
+      root.add(ski);
+      skis.push(ski);
+    });
+
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.09, 0.09), darkMat);
+    bar.position.set(0, 1.15, 0.52);
+    root.add(bar);
   }
 
   scene.add(root);
-  const v = { name, kind, root, wheels, speed: 0 };
-  vehicles.push(v);
-  return v;
+  const veh = {
+    id,
+    name,
+    kind,
+    root,
+    wheels,
+    skis,
+    headLight,
+    speed: 0,
+    steer: 0,
+    seatOffset: kind === 'van' ? 0.35 : 0.1
+  };
+  vehicles.push(veh);
+  return veh;
 }
 
-const sleigh = makeVehicle("SANTA'S SLEIGH", 'sleigh', 16, -242, Math.PI);
-const giftVan = makeVehicle('GIFT VAN', 'van', -18, 12, 0.4);
-const snowmobile = makeVehicle('SNOWMOBILE', 'snowmobile', 245, 232, -0.6);
+const sleighVeh = createVehicle({
+  id: 'sleigh',
+  name: "SANTA'S SLEIGH",
+  kind: 'sleigh',
+  x: 18,
+  z: -245,
+  yaw: Math.PI
+});
 
-const state = {
+const vanVeh = createVehicle({
+  id: 'van',
+  name: 'HOLIDAY GIFT VAN',
+  kind: 'van',
+  x: -22,
+  z: 14,
+  yaw: 0.35
+});
+
+const snowVeh = createVehicle({
+  id: 'snowmobile',
+  name: 'ARCTIC SNOWMOBILE',
+  kind: 'snowmobile',
+  x: 245,
+  z: 235,
+  yaw: -0.65
+});
+
+/* ============================================================================
+   7. NPCS & BRANCHING RPG DIALOGUE + 9 MISSIONS
+   ============================================================================ */
+const npcs = [];
+const missionMarkers = [];
+
+function addNPC({ id, name, role, x, z, yaw = 0, rigOpts, nodes }) {
+  const rig = createCharacterRig(rigOpts);
+  const y = getTerrainHeight(x, z);
+  rig.root.position.set(x, y, z);
+  rig.root.rotation.y = yaw;
+  scene.add(rig.root);
+
+  const marker = new THREE.Mesh(
+    new THREE.ConeGeometry(0.32, 0.72, 6),
+    new THREE.MeshBasicMaterial({ color: 0xe2a44c })
+  );
+  marker.rotation.x = Math.PI;
+  marker.position.set(x, y + (rigOpts.isSnowman ? 5.1 : 3.45), z);
+  scene.add(marker);
+
+  const npc = { id, name, role, rig, marker, x, z, nodes };
+  npcs.push(npc);
+  return npc;
+}
+
+const gameState = {
+  started: false,
   cheer: 0,
   gifts: 0,
   level: 1,
   gadget: 1,
-  beacon: false,
-  car: null,
-  mission: null,
-  doneMissions: new Set(),
-  drops: 0,
-  hits: 0,
-  canes: 0,
-  reindeer: 0,
-  npc: null,
-  node: 'start'
+  beaconActive: false,
+  activeVehicle: null,
+  activeNPC: null,
+  activeNodeKey: 'root',
+  activeMission: null,
+  completedMissions: new Set(),
+  deliveriesDone: 0,
+  targetsHit: 0,
+  candyCollected: 0,
+  reindeerFound: 0
 };
 
-const missions = {
+const MISSIONS = {
   recover_gifts: {
-    kind: 'MAIN',
+    id: 'recover_gifts',
+    type: 'MAIN',
     title: 'RECOVER LOST GIFTS',
-    desc: 'Grab 5 lost gift boxes around town before folks start complaining.',
-    cheer: 120,
-    gifts: 4,
-    goal: 5,
-    prog: () => `${Math.min(5, state.gifts)} / 5 GIFTS`
+    objective: 'Collect scattered gift boxes around Town Center and Festival Plaza.',
+    rewardCheer: 120,
+    rewardGifts: 5,
+    targetCount: 5,
+    getProgress: () => `${Math.min(5, gameState.gifts)} / 5 GIFTS`
   },
   find_reindeer: {
-    kind: 'MAIN',
+    id: 'find_reindeer',
+    type: 'MAIN',
     title: 'FIND MISSING REINDEER',
-    desc: 'Track down 3 stray reindeer vibing near the ranch and pine woods.',
-    cheer: 140,
-    gifts: 4,
-    goal: 3,
-    prog: () => `${state.reindeer} / 3 REINDEER`
+    objective: 'Locate the stray reindeer near Reindeer Ranch and Pine Forest.',
+    rewardCheer: 150,
+    rewardGifts: 4,
+    targetCount: 3,
+    getProgress: () => `${gameState.reindeerFound} / 3 REINDEER`
   },
   festival_prep: {
-    kind: 'MAIN',
+    id: 'festival_prep',
+    type: 'MAIN',
     title: 'FESTIVAL PREPARATION',
-    desc: 'Hit 3 drop zones so the plaza actually looks ready.',
-    cheer: 150,
-    gifts: 4,
-    goal: 3,
-    prog: () => `${state.drops} / 3 DROPS`
+    objective: 'Deliver holiday crates to Festival Plaza and launch celebratory snowballs.',
+    rewardCheer: 160,
+    rewardGifts: 4,
+    targetCount: 3,
+    getProgress: () => `${gameState.deliveriesDone} / 3 DROPS`
   },
   supply_run: {
-    kind: 'MAIN',
+    id: 'supply_run',
+    type: 'MAIN',
     title: "SANTA'S SUPPLY RUN",
-    desc: 'Cruise up north toward the workshop and knock out 3 supply drops.',
-    cheer: 170,
-    gifts: 5,
-    goal: 3,
-    prog: () => `${state.drops} / 3 DROPS`
+    objective: "Drive to Santa's Workshop in the north and collect workshop parcels.",
+    rewardCheer: 180,
+    rewardGifts: 6,
+    targetCount: 4,
+    getProgress: () => `${Math.min(4, gameState.deliveriesDone)} / 4 PARCELS`
   },
   christmas_finale: {
-    kind: 'MAIN',
+    id: 'christmas_finale',
+    type: 'MAIN',
     title: 'CHRISTMAS FINALE',
-    desc: 'Land 4 hits with snowballs [1] or present cannon [2] using G or click.',
-    cheer: 220,
-    gifts: 6,
-    goal: 4,
-    prog: () => `${state.hits} / 4 HITS`
+    objective: 'Launch presents with [2] Present Cannon at targets and return to Santa.',
+    rewardCheer: 250,
+    rewardGifts: 8,
+    targetCount: 4,
+    getProgress: () => `${Math.min(4, gameState.targetsHit)} / 4 TARGETS`
   },
   target_practice: {
-    kind: 'SIDE',
+    id: 'target_practice',
+    type: 'SIDE',
     title: 'SNOWBALL TARGET PRACTICE',
-    desc: 'Hit 3 targets and keep your aim sharp.',
-    cheer: 85,
-    gifts: 2,
-    goal: 3,
-    prog: () => `${state.hits} / 3 HITS`
+    objective: 'Use [1] Snowball Launcher with [G] or Click to hit festival targets.',
+    rewardCheer: 90,
+    rewardGifts: 2,
+    targetCount: 4,
+    getProgress: () => `${gameState.targetsHit} / 4 TARGETS`
   },
   cookie_deliveries: {
-    kind: 'SIDE',
+    id: 'cookie_deliveries',
+    type: 'SIDE',
     title: 'COOKIE DELIVERIES',
-    desc: 'Drop off cookies at 2 marked rings.',
-    cheer: 90,
-    gifts: 2,
-    goal: 2,
-    prog: () => `${state.drops} / 2 DROPS`
+    objective: 'Complete cookie drop-offs across the snowy streets.',
+    rewardCheer: 95,
+    rewardGifts: 3,
+    targetCount: 3,
+    getProgress: () => `${gameState.deliveriesDone} / 3 DROPS`
   },
   lost_candy_canes: {
-    kind: 'SIDE',
+    id: 'lost_candy_canes',
+    type: 'SIDE',
     title: 'LOST CANDY CANES',
-    desc: 'Scoop up 4 candy canes lying around.',
-    cheer: 80,
-    gifts: 2,
-    goal: 4,
-    prog: () => `${state.canes} / 4 CANES`
+    objective: 'Pick up dropped candy canes along the roads and plaza.',
+    rewardCheer: 85,
+    rewardGifts: 3,
+    targetCount: 5,
+    getProgress: () => `${gameState.candyCollected} / 5 CANES`
   },
   market_deliveries: {
-    kind: 'SIDE',
+    id: 'market_deliveries',
+    type: 'SIDE',
     title: 'MARKET DELIVERIES',
-    desc: 'Finish 2 market runs without slacking.',
-    cheer: 95,
-    gifts: 3,
-    goal: 2,
-    prog: () => `${state.drops} / 2 DROPS`
+    objective: 'Deliver market goods between Christmas Market and Town Center.',
+    rewardCheer: 100,
+    rewardGifts: 3,
+    targetCount: 3,
+    getProgress: () => `${gameState.deliveriesDone} / 3 DROPS`
   }
 };
 
-function setMission(key) {
-  state.mission = key;
-  state.drops = 0;
-  state.hits = 0;
-  state.canes = 0;
-  state.reindeer = 0;
-  beep(587, 0.14, 'triangle', 0.06);
-  showNote('MISSION ON: ' + missions[key].title);
-  refreshHud();
+function startMission(missionKey) {
+  const m = MISSIONS[missionKey];
+  if (!m) return;
+  gameState.activeMission = missionKey;
+  gameState.deliveriesDone = 0;
+  gameState.targetsHit = 0;
+  gameState.candyCollected = 0;
+  gameState.reindeerFound = 0;
+  showToast(`${m.type} MISSION: ${m.title}`);
+  updateHUD();
 }
 
-function checkMission() {
-  if (!state.mission) return;
-  const m = missions[state.mission];
-  let cur = 0;
-  if (state.mission === 'recover_gifts') cur = Math.min(m.goal, state.gifts);
-  else if (state.mission === 'find_reindeer') cur = state.reindeer;
-  else if (state.mission === 'lost_candy_canes') cur = state.canes;
-  else if (state.mission === 'christmas_finale' || state.mission === 'target_practice') cur = state.hits;
-  else cur = state.drops;
+function completeCurrentMission() {
+  if (!gameState.activeMission) return;
+  const m = MISSIONS[gameState.activeMission];
+  gameState.completedMissions.add(m.id);
+  gameState.cheer += m.rewardCheer;
+  gameState.gifts += m.rewardGifts;
+  gameState.level = 1 + Math.floor(gameState.cheer / 250);
+  sound.playMissionComplete();
+  showToast(`MISSION COMPLETE: ${m.title} (+${m.rewardCheer} CHEER)`);
+  gameState.activeMission = null;
+  updateHUD();
+}
 
-  if (cur >= m.goal) {
-    state.doneMissions.add(state.mission);
-    state.cheer += m.cheer;
-    state.gifts += m.gifts;
-    state.level = 1 + Math.floor(state.cheer / 250);
-    beep(784, 0.25, 'triangle', 0.07);
-    showNote('W MISSION CLEARED +' + m.cheer + ' CHEER');
-    state.mission = null;
-    refreshHud();
+function checkMissionProgress() {
+  if (!gameState.activeMission) return;
+  const m = MISSIONS[gameState.activeMission];
+  let count = 0;
+  if (m.id === 'recover_gifts') count = Math.min(m.targetCount, gameState.gifts);
+  else if (m.id === 'find_reindeer') count = gameState.reindeerFound;
+  else if (m.id === 'lost_candy_canes') count = gameState.candyCollected;
+  else if (m.id === 'target_practice' || m.id === 'christmas_finale') count = gameState.targetsHit;
+  else count = gameState.deliveriesDone;
+
+  if (count >= m.targetCount) {
+    completeCurrentMission();
   }
 }
 
-const npcs = [];
-function addNpc(name, x, z, opts, tree) {
-  const rig = makePerson(opts);
-  rig.root.position.set(x, groundY(x, z), z);
-  scene.add(rig.root);
-  npcs.push({ name, x, z, rig, tree });
-}
-
-addNpc('SANTA', 4, -240, { coat: 0x9e2720, pants: 0x8a211b, hat: 0x9e2720, beard: true, sc: 1.1 }, {
-  start: {
-    text: 'Yo, glad you pulled up. Workshop is lowkey chaos right now, what do you need?',
-    opts: [
-      { label: '1. Any missions?', next: 'missions' },
-      { label: '2. Tell me about town', next: 'town' },
-      { label: '3. Blizzard Beacon?', next: 'beacon' },
-      { label: '4. Goodbye', next: null }
-    ]
+addNPC({
+  id: 'santa',
+  name: 'SANTA CLAUS',
+  role: "SANTA'S WORKSHOP",
+  x: 4,
+  z: -242,
+  yaw: 0,
+  rigOpts: {
+    coatColor: 0x9e2720,
+    pantsColor: 0x8a211b,
+    skinColor: 0xe3b28e,
+    hatColor: 0x9e2720,
+    scarfColor: 0xe3e8ef,
+    hasBeard: true,
+    scale: 1.12
   },
-  missions: {
-    text: 'Bet. Pick whatever fits the vibe:',
-    opts: [
-      { label: '1. Recover Lost Gifts', go: () => setMission('recover_gifts'), next: null },
-      { label: "2. Santa's Supply Run", go: () => setMission('supply_run'), next: null },
-      { label: '3. Christmas Finale', go: () => setMission('christmas_finale'), next: null },
-      { label: '4. Back', next: 'start' }
-    ]
-  },
-  town: {
-    text: 'Roads connect Town Center, the Market, Festival Plaza, Frozen Lake, the Ranch, and my Workshop up north.',
-    opts: [{ label: '1. Back', next: 'start' }]
-  },
-  beacon: {
-    text: 'There is a frost crystal pedestal at the Secret Cave past Ice Mountain. Flipping it brings heavy snow.',
-    opts: [{ label: '1. Back', next: 'start' }]
-  }
-});
-
-addNpc('ELF BOB', 156, 16, { coat: 0x2c6b45, pants: 0x24332a, hat: 0x2c6b45, sc: 0.9 }, {
-  start: {
-    text: 'Ayy, plaza setup is moving slow. Down to run a quick task or test your aim?',
-    opts: [
-      { label: '1. Any missions?', next: 'missions' },
-      { label: '2. Tell me about town', next: 'town' },
-      { label: '3. Blizzard Beacon?', next: 'beacon' },
-      { label: '4. Goodbye', next: null }
-    ]
-  },
-  missions: {
-    text: 'Here is what is open at the plaza:',
-    opts: [
-      { label: '1. Festival Preparation', go: () => setMission('festival_prep'), next: null },
-      { label: '2. Snowball Target Practice', go: () => setMission('target_practice'), next: null },
-      { label: '3. Back', next: 'start' }
-    ]
-  },
-  town: {
-    text: 'Snowmobile Area is southeast from here, and Frozen Lake is over southwest.',
-    opts: [{ label: '1. Back', next: 'start' }]
-  },
-  beacon: {
-    text: 'Deep winter weather is out by the Secret Cave if you want to check it.',
-    opts: [{ label: '1. Back', next: 'start' }]
+  nodes: {
+    root: {
+      text: 'Evening, adventurer. The workshop bells are running behind schedule across the valley.',
+      choices: [
+        { label: 'Any missions?', next: 'missions' },
+        { label: 'Tell me about town', next: 'town' },
+        { label: 'Blizzard Beacon?', next: 'beacon' },
+        { label: 'Goodbye', next: null }
+      ]
+    },
+    missions: {
+      text: 'Choose a task to keep spirits high and supplies moving.',
+      choices: [
+        { label: 'Main: Recover Lost Gifts', action: () => startMission('recover_gifts'), next: 'accepted' },
+        { label: "Main: Santa's Supply Run", action: () => startMission('supply_run'), next: 'accepted' },
+        { label: 'Main: Christmas Finale', action: () => startMission('christmas_finale'), next: 'accepted' },
+        { label: 'Back', next: 'root' }
+      ]
+    },
+    town: {
+      text: 'Ten districts connect through this valley—Town Center sits by the main road, the Frozen Lake lies south, and Ice Mountain rises northwest.',
+      choices: [
+        { label: 'Ask about missions', next: 'missions' },
+        { label: 'Goodbye', next: null }
+      ]
+    },
+    beacon: {
+      text: 'Old frost-lore speaks of a crystal beacon tucked near the Secret Cave past Ice Mountain. Activating it brings heavy snow and deep winter twilight.',
+      choices: [
+        { label: 'Ask about missions', next: 'missions' },
+        { label: 'Goodbye', next: null }
+      ]
+    },
+    accepted: {
+      text: 'Good. Keep an eye on your radar and mission bar, and use [F] whenever you want a ride.',
+      choices: [{ label: 'Goodbye', next: null }]
+    }
   }
 });
 
-addNpc('SNOWMAN LARRY', -12, 116, { snowman: true }, {
-  start: {
-    text: 'Chill night by the lake, literally. Seen any candy canes dropped around?',
-    opts: [
-      { label: '1. Any missions?', next: 'missions' },
-      { label: '2. Tell me about town', next: 'town' },
-      { label: '3. Blizzard Beacon?', next: 'beacon' },
-      { label: '4. Goodbye', next: null }
-    ]
+addNPC({
+  id: 'elf_bob',
+  name: 'ELF BOB',
+  role: 'FESTIVAL COORDINATOR',
+  x: 155,
+  z: 18,
+  yaw: -0.6,
+  rigOpts: {
+    coatColor: 0x2c6b45,
+    pantsColor: 0x24332a,
+    skinColor: 0xdba984,
+    hatColor: 0x2c6b45,
+    scarfColor: 0xb8352d,
+    scale: 0.9
   },
-  missions: {
-    text: 'Help me round up those lost candy canes:',
-    opts: [
-      { label: '1. Lost Candy Canes', go: () => setMission('lost_candy_canes'), next: null },
-      { label: '2. Back', next: 'start' }
-    ]
-  },
-  town: {
-    text: 'Just take the road straight north to get back to Town Center.',
-    opts: [{ label: '1. Back', next: 'start' }]
-  },
-  beacon: {
-    text: 'Northwest past Ice Mountain, no cap it gets snowy up there.',
-    opts: [{ label: '1. Back', next: 'start' }]
+  nodes: {
+    root: {
+      text: 'Festival Plaza is set up, though we still need crates delivered and targets tested.',
+      choices: [
+        { label: 'Any missions?', next: 'missions' },
+        { label: 'Tell me about town', next: 'town' },
+        { label: 'Blizzard Beacon?', next: 'beacon' },
+        { label: 'Goodbye', next: null }
+      ]
+    },
+    missions: {
+      text: 'I have festival preparation and target practice ready whenever you are.',
+      choices: [
+        { label: 'Main: Festival Preparation', action: () => startMission('festival_prep'), next: 'accepted' },
+        { label: 'Side: Snowball Target Practice', action: () => startMission('target_practice'), next: 'accepted' },
+        { label: 'Back', next: 'root' }
+      ]
+    },
+    town: {
+      text: 'East of here is the Snowmobile Area; south is the Frozen Lake where skaters pass through.',
+      choices: [{ label: 'Back', next: 'root' }]
+    },
+    beacon: {
+      text: 'Nobody from the plaza has climbed all the way to the Secret Cave lately.',
+      choices: [{ label: 'Back', next: 'root' }]
+    },
+    accepted: {
+      text: 'Head into the glowing drop zones or aim at targets with [G] or left click.',
+      choices: [{ label: 'Goodbye', next: null }]
+    }
   }
 });
 
-addNpc('REINDEER KEEPER', 235, -158, { coat: 0x5c4330, pants: 0x26221f, hat: 0x5c4330 }, {
-  start: {
-    text: 'Some of the reindeer dipped out toward the snowy fields again.',
-    opts: [
-      { label: '1. Any missions?', next: 'missions' },
-      { label: '2. Tell me about town', next: 'town' },
-      { label: '3. Blizzard Beacon?', next: 'beacon' },
-      { label: '4. Goodbye', next: null }
-    ]
+addNPC({
+  id: 'snowman_larry',
+  name: 'SNOWMAN LARRY',
+  role: 'FROZEN LAKE WATCH',
+  x: -14,
+  z: 118,
+  yaw: 0.2,
+  rigOpts: {
+    isSnowman: true,
+    scale: 1.05
   },
-  missions: {
-    text: 'Need a hand spotting them:',
-    opts: [
-      { label: '1. Find Missing Reindeer', go: () => setMission('find_reindeer'), next: null },
-      { label: '2. Back', next: 'start' }
-    ]
-  },
-  town: {
-    text: 'You are at Reindeer Ranch in the northeast corner.',
-    opts: [{ label: '1. Back', next: 'start' }]
-  },
-  beacon: {
-    text: 'Word is there is a glowing crystal inside the Secret Cave.',
-    opts: [{ label: '1. Back', next: 'start' }]
+  nodes: {
+    root: {
+      text: 'Steady breeze off the lake tonight. My hat stays on as long as the frost holds.',
+      choices: [
+        { label: 'Any missions?', next: 'missions' },
+        { label: 'Tell me about town', next: 'town' },
+        { label: 'Blizzard Beacon?', next: 'beacon' },
+        { label: 'Goodbye', next: null }
+      ]
+    },
+    missions: {
+      text: 'A few candy canes slipped along the paths and roads.',
+      choices: [
+        { label: 'Side: Lost Candy Canes', action: () => startMission('lost_candy_canes'), next: 'accepted' },
+        { label: 'Back', next: 'root' }
+      ]
+    },
+    town: {
+      text: 'The main north-south road runs right past Town Center up toward Santa’s Workshop.',
+      choices: [{ label: 'Back', next: 'root' }]
+    },
+    beacon: {
+      text: 'Far northwest, past the steep slopes of Ice Mountain, sits the Secret Cave.',
+      choices: [{ label: 'Back', next: 'root' }]
+    },
+    accepted: {
+      text: 'Check along the roads and plaza edges for lost candy canes.',
+      choices: [{ label: 'Goodbye', next: null }]
+    }
   }
 });
 
-addNpc('MARKET VENDOR', -156, 24, { coat: 0x39526e, pants: 0x202730, hat: 0x8f2822 }, {
-  start: {
-    text: 'Sup, market stalls are open. Looking for a quick delivery run?',
-    opts: [
-      { label: '1. Any missions?', next: 'missions' },
-      { label: '2. Tell me about town', next: 'town' },
-      { label: '3. Blizzard Beacon?', next: 'beacon' },
-      { label: '4. Goodbye', next: null }
-    ]
+addNPC({
+  id: 'reindeer_keeper',
+  name: 'REINDEER KEEPER',
+  role: 'RANCH HAND',
+  x: 235,
+  z: -158,
+  yaw: 0.7,
+  rigOpts: {
+    coatColor: 0x594230,
+    pantsColor: 0x2a2623,
+    skinColor: 0xcf9b76,
+    hatColor: 0x594230,
+    scarfColor: 0x2c6b45,
+    scale: 1.0
   },
-  missions: {
-    text: 'Pick a route:',
-    opts: [
-      { label: '1. Cookie Deliveries', go: () => setMission('cookie_deliveries'), next: null },
-      { label: '2. Market Deliveries', go: () => setMission('market_deliveries'), next: null },
-      { label: '3. Back', next: 'start' }
-    ]
-  },
-  town: {
-    text: 'Christmas Market is on the west side of town.',
-    opts: [{ label: '1. Back', next: 'start' }]
-  },
-  beacon: {
-    text: 'Way out northwest past the mountain.',
-    opts: [{ label: '1. Back', next: 'start' }]
+  nodes: {
+    root: {
+      text: 'Some of the herd wandered out toward the snowy trails and pine woods.',
+      choices: [
+        { label: 'Any missions?', next: 'missions' },
+        { label: 'Tell me about town', next: 'town' },
+        { label: 'Blizzard Beacon?', next: 'beacon' },
+        { label: 'Goodbye', next: null }
+      ]
+    },
+    missions: {
+      text: 'Help track down the stray reindeer around the ranch and forest edge.',
+      choices: [
+        { label: 'Main: Find Missing Reindeer', action: () => startMission('find_reindeer'), next: 'accepted' },
+        { label: 'Back', next: 'root' }
+      ]
+    },
+    town: {
+      text: 'The ranch sits northeast of Town Center. Take the eastern road to reach us quickly.',
+      choices: [{ label: 'Back', next: 'root' }]
+    },
+    beacon: {
+      text: 'They say the beacon hums in deep snow near the Secret Cave.',
+      choices: [{ label: 'Back', next: 'root' }]
+    },
+    accepted: {
+      text: 'Approach the roaming reindeer to round them back in.',
+      choices: [{ label: 'Goodbye', next: null }]
+    }
   }
 });
 
-const pickups = [];
-function addPickup(x, z, cane = false) {
-  const m = cane
-    ? new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 1.0, 6), new THREE.MeshStandardMaterial({ color: 0xd9483b }))
-    : new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.8, 0.8), new THREE.MeshStandardMaterial({ color: 0xb83229 }));
-  m.position.set(x, groundY(x, z) + 0.55, z);
-  m.castShadow = true;
-  scene.add(m);
-  pickups.push({ m, x, z, cane, taken: false });
-}
+addNPC({
+  id: 'market_vendor',
+  name: 'MARKET VENDOR',
+  role: 'CHRISTMAS MARKET',
+  x: -156,
+  z: 28,
+  yaw: 0.85,
+  rigOpts: {
+    coatColor: 0x3a536e,
+    pantsColor: 0x222933,
+    skinColor: 0xdba884,
+    hatColor: 0x8f2822,
+    scarfColor: 0xd99b43,
+    scale: 0.98
+  },
+  nodes: {
+    root: {
+      text: 'Stalls are open at Christmas Market. Cookies and market crates need steady deliveries.',
+      choices: [
+        { label: 'Any missions?', next: 'missions' },
+        { label: 'Tell me about town', next: 'town' },
+        { label: 'Blizzard Beacon?', next: 'beacon' },
+        { label: 'Goodbye', next: null }
+      ]
+    },
+    missions: {
+      text: 'Pick a delivery route and head to the marked drop zones.',
+      choices: [
+        { label: 'Side: Cookie Deliveries', action: () => startMission('cookie_deliveries'), next: 'accepted' },
+        { label: 'Side: Market Deliveries', action: () => startMission('market_deliveries'), next: 'accepted' },
+        { label: 'Back', next: 'root' }
+      ]
+    },
+    town: {
+      text: 'Christmas Market is on the western side of town, connected directly to Town Center.',
+      choices: [{ label: 'Back', next: 'root' }]
+    },
+    beacon: {
+      text: 'A traveler mentioned a glowing crystal pedestal inside the Secret Cave.',
+      choices: [{ label: 'Back', next: 'root' }]
+    },
+    accepted: {
+      text: 'Watch the radar for active mission markers and step into each drop zone.',
+      choices: [{ label: 'Goodbye', next: null }]
+    }
+  }
+});
 
-for (const [gx, gz] of [[8, -6], [-10, 10], [22, 6], [150, 28], [-150, 35], [15, 150], [-20, 200], [220, -140], [-210, 210], [230, 220]]) {
-  addPickup(gx, gz, false);
-}
-for (const [cx, cz] of [[-24, 4], [24, -4], [5, 55], [-6, 85], [125, 20], [-125, 25], [80, 75], [-80, 70]]) {
-  addPickup(cx, cz, true);
-}
+/* ============================================================================
+   8. COLLECTIBLES, REINDEER, DELIVERY ZONES, TARGETS & GADGET PROJECTILES
+   ============================================================================ */
+const collectibles = [];
+const reindeerEntities = [];
+const deliveryZones = [];
+const targetBoards = [];
+const projectiles = [];
 
-const deerList = [];
-function addDeer(x, z) {
+function spawnGiftBox(x, z, isCandy = false) {
   const g = new THREE.Group();
-  g.position.set(x, groundY(x, z), z);
-  const fMat = new THREE.MeshStandardMaterial({ color: 0x6e472b });
-  const body = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.7, 1.4), fMat);
-  body.position.y = 1.0;
-  body.castShadow = true;
-  const hd = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 0.6), fMat);
-  hd.position.set(0, 1.6, 0.68);
-  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.09, 6, 6), new THREE.MeshBasicMaterial({ color: 0xd9483b }));
-  nose.position.set(0, 1.58, 1.0);
-  g.add(body, hd, nose);
-  [[-0.24, 0.45], [0.24, 0.45], [-0.24, -0.45], [0.24, -0.45]].forEach(([lx, lz]) => {
-    const lg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.7, 0.16), fMat);
-    lg.position.set(lx, 0.35, lz);
-    g.add(lg);
-  });
+  const y = getTerrainHeight(x, z);
+  g.position.set(x, y + 0.55, z);
+
+  if (!isCandy) {
+    const box = new THREE.Mesh(
+      new THREE.BoxGeometry(0.85, 0.85, 0.85),
+      new THREE.MeshStandardMaterial({ color: 0xb83229, roughness: 0.45 })
+    );
+    box.castShadow = true;
+    const rib1 = new THREE.Mesh(
+      new THREE.BoxGeometry(0.9, 0.16, 0.9),
+      new THREE.MeshStandardMaterial({ color: 0xe0b254, roughness: 0.35 })
+    );
+    const rib2 = new THREE.Mesh(
+      new THREE.BoxGeometry(0.16, 0.9, 0.9),
+      new THREE.MeshStandardMaterial({ color: 0xe0b254, roughness: 0.35 })
+    );
+    g.add(box, rib1, rib2);
+  } else {
+    const cane = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.09, 0.09, 1.15, 8),
+      new THREE.MeshStandardMaterial({ color: 0xd9483b, roughness: 0.4 })
+    );
+    cane.rotation.z = 0.25;
+    const tip = new THREE.Mesh(
+      new THREE.SphereGeometry(0.12, 8, 8),
+      new THREE.MeshStandardMaterial({ color: 0xeef3f8, roughness: 0.4 })
+    );
+    tip.position.set(0.14, 0.55, 0);
+    g.add(cane, tip);
+  }
+
   scene.add(g);
-  deerList.push({ g, x, z, yaw: rng() * Math.PI * 2, found: false });
+  collectibles.push({ mesh: g, x, z, isCandy, collected: false, phase: rand() * Math.PI * 2 });
 }
-addDeer(215, -135);
-addDeer(255, -170);
-addDeer(-215, 205);
 
-const drops = [];
-for (const [dx, dz] of [[165, 35], [-165, 42], [0, -225], [255, 240]]) {
-  const rGeo = new THREE.RingGeometry(2.0, 2.6, 20);
-  rGeo.rotateX(-Math.PI / 2);
-  const r = new THREE.Mesh(
-    rGeo,
-    new THREE.MeshBasicMaterial({ color: 0xf0b354, side: THREE.DoubleSide })
+const giftCoords = [
+  [10, -6], [-12, 12], [24, 6], [148, 30], [175, 12],
+  [-155, 45], [-175, 22], [18, 155], [-22, 205], [225, -145],
+  [-210, 210], [230, 220], [-14, -220], [16, -235], [-230, -215]
+];
+giftCoords.forEach(([gx, gz]) => spawnGiftBox(gx, gz, false));
+
+const candyCoords = [
+  [-28, 4], [28, -4], [6, 55], [-8, 88], [130, 22],
+  [-130, 32], [85, 78], [-85, 72]
+];
+candyCoords.forEach(([cx, cz]) => spawnGiftBox(cx, cz, true));
+
+function createReindeer(x, z) {
+  const g = new THREE.Group();
+  const y = getTerrainHeight(x, z);
+  g.position.set(x, y, z);
+
+  const furMat = new THREE.MeshStandardMaterial({ color: 0x6e472b, roughness: 0.82 });
+  const antlerMat = new THREE.MeshStandardMaterial({ color: 0xd6c7b2, roughness: 0.7 });
+
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.72, 1.45), furMat);
+  body.position.y = 1.05;
+  body.castShadow = true;
+  g.add(body);
+
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.46, 0.65), furMat);
+  head.position.set(0, 1.68, 0.72);
+  head.castShadow = true;
+  g.add(head);
+
+  const nose = new THREE.Mesh(
+    new THREE.SphereGeometry(0.09, 8, 8),
+    new THREE.MeshBasicMaterial({ color: 0xd9483b })
   );
-  r.position.set(dx, groundY(dx, dz) + 0.22, dz);
-  scene.add(r);
-  drops.push({ x: dx, z: dz, r, cd: 0 });
+  nose.position.set(0, 1.66, 1.06);
+  g.add(nose);
+
+  [-0.24, 0.24].forEach((ax) => {
+    const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, 0.65, 5), antlerMat);
+    ant.position.set(ax, 2.12, 0.68);
+    ant.rotation.z = ax > 0 ? -0.35 : 0.35;
+    g.add(ant);
+  });
+
+  const legs = [];
+  [[-0.25, 0.48], [0.25, 0.48], [-0.25, -0.48], [0.25, -0.48]].forEach(([lx, lz]) => {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.72, 0.16), furMat);
+    leg.position.set(lx, 0.36, lz);
+    leg.castShadow = true;
+    g.add(leg);
+    legs.push(leg);
+  });
+
+  scene.add(g);
+  reindeerEntities.push({
+    mesh: g,
+    legs,
+    x,
+    z,
+    homeX: x,
+    homeZ: z,
+    yaw: rand() * Math.PI * 2,
+    found: false,
+    timer: rand() * 3
+  });
 }
 
-const targets = [];
-for (const [tx, tz] of [[172, 20], [150, 38], [-150, 18], [10, -210]]) {
-  const ty = groundY(tx, tz);
-  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 2.0, 6), poleMat);
-  post.position.set(tx, ty + 1.0, tz);
-  const dGeo = new THREE.CylinderGeometry(0.9, 0.9, 0.16, 14);
-  dGeo.rotateX(Math.PI / 2);
-  const disc = new THREE.Mesh(
-    dGeo,
-    new THREE.MeshStandardMaterial({ color: 0xb83229 })
+createReindeer(215, -135);
+createReindeer(262, -175);
+createReindeer(-215, 205);
+
+const dropCoords = [
+  [165, 38],
+  [-165, 48],
+  [0, -230],
+  [255, 240]
+];
+dropCoords.forEach(([dx, dz]) => {
+  const dy = getTerrainHeight(dx, dz);
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(2.2, 2.8, 28),
+    new THREE.MeshBasicMaterial({ color: 0xe2a44c, side: THREE.DoubleSide })
   );
-  disc.position.set(tx, ty + 2.0, tz + 0.1);
-  scene.add(post, disc);
-  targets.push({ x: tx, y: ty + 2.0, z: tz });
-}
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.set(dx, dy + 0.25, dz);
+  scene.add(ring);
+  deliveryZones.push({ x: dx, z: dz, ring, cooldown: 0 });
+});
 
-const shots = [];
-let lastShot = 0;
-function shootGadget() {
+const targetCoords = [
+  [175, 22],
+  [152, 42],
+  [-152, 20],
+  [12, -212]
+];
+targetCoords.forEach(([tx, tz]) => {
+  const ty = getTerrainHeight(tx, tz);
+  const g = new THREE.Group();
+  g.position.set(tx, ty, tz);
+
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 2.2, 8), poleMat);
+  post.position.y = 1.1;
+  g.add(post);
+
+  const outer = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.95, 0.95, 0.16, 18),
+    new THREE.MeshStandardMaterial({ color: 0xb83229, roughness: 0.5 })
+  );
+  outer.rotation.x = Math.PI / 2;
+  outer.position.set(0, 2.1, 0.12);
+  g.add(outer);
+
+  const inner = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.42, 0.42, 0.18, 18),
+    new THREE.MeshStandardMaterial({ color: 0xe6e1d3, roughness: 0.5 })
+  );
+  inner.rotation.x = Math.PI / 2;
+  inner.position.set(0, 2.1, 0.13);
+  g.add(inner);
+
+  scene.add(g);
+  targetBoards.push({ x: tx, y: ty + 2.1, z: tz, mesh: g, hitFlash: 0 });
+});
+
+let lastLaunchTime = 0;
+function launchGadget() {
   const now = performance.now();
-  if (now - lastShot < 220) return;
-  lastShot = now;
+  if (now - lastLaunchTime < 220) return;
+  lastLaunchTime = now;
 
-  const isPresent = state.gadget === 2;
-  beep(isPresent ? 180 : 350, 0.12, isPresent ? 'square' : 'sine', 0.04);
+  sound.init();
+  const isCannon = gameState.gadget === 2;
+  sound.playLaunch(isCannon);
 
-  const origin = player.root.position.clone();
-  origin.y += 1.4;
+  const origin = new THREE.Vector3();
+  if (gameState.activeVehicle) {
+    gameState.activeVehicle.root.getWorldPosition(origin);
+    origin.y += 1.6;
+  } else {
+    playerRig.root.getWorldPosition(origin);
+    origin.y += 1.45;
+  }
+
   const dir = new THREE.Vector3();
   camera.getWorldDirection(dir);
   dir.y = Math.max(0.08, dir.y + 0.12);
   dir.normalize();
 
-  const mesh = isPresent
-    ? new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.65, 0.65), new THREE.MeshStandardMaterial({ color: 0xc9382e }))
-    : new THREE.Mesh(new THREE.SphereGeometry(0.25, 8, 8), new THREE.MeshStandardMaterial({ color: 0xeef4fa }));
-  mesh.position.copy(origin).addScaledVector(dir, 1.2);
-  scene.add(mesh);
-  shots.push({ mesh, vel: dir.multiplyScalar(36), life: 2.5 });
+  const speed = isCannon ? 34 : 42;
+  let projMesh;
+  if (!isCannon) {
+    projMesh = new THREE.Mesh(
+      new THREE.DodecahedronGeometry(0.26, 1),
+      new THREE.MeshStandardMaterial({ color: 0xeef4fa, roughness: 0.6 })
+    );
+  } else {
+    projMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.68, 0.68, 0.68),
+      new THREE.MeshStandardMaterial({ color: 0xc9382e, roughness: 0.45 })
+    );
+  }
+  projMesh.position.copy(origin).addScaledVector(dir, 1.3);
+  projMesh.castShadow = true;
+  scene.add(projMesh);
+
+  projectiles.push({
+    mesh: projMesh,
+    vel: dir.multiplyScalar(speed),
+    isCannon,
+    life: 2.6
+  });
 }
 
-const SNOW_N = 1800;
-const snowPos = new Float32Array(SNOW_N * 3);
-for (let i = 0; i < SNOW_N; i++) {
-  snowPos[i * 3] = (Math.random() - 0.5) * 120;
-  snowPos[i * 3 + 1] = Math.random() * 40;
-  snowPos[i * 3 + 2] = (Math.random() - 0.5) * 120;
-}
+/* ============================================================================
+   9. SNOWFALL & BLIZZARD BEACON EASTER EGG
+   ============================================================================ */
+const SNOW_COUNT = 2600;
 const snowGeo = new THREE.BufferGeometry();
-snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
-const snowMat = new THREE.PointsMaterial({ color: 0xe6eff8, size: 0.32, transparent: true, opacity: 0.7 });
-const snowPts = new THREE.Points(snowGeo, snowMat);
-scene.add(snowPts);
+const snowPositions = new Float32Array(SNOW_COUNT * 3);
+const snowSpeeds = new Float32Array(SNOW_COUNT);
 
+for (let i = 0; i < SNOW_COUNT; i++) {
+  snowPositions[i * 3] = (Math.random() - 0.5) * 140;
+  snowPositions[i * 3 + 1] = Math.random() * 48;
+  snowPositions[i * 3 + 2] = (Math.random() - 0.5) * 140;
+  snowSpeeds[i] = 4.5 + Math.random() * 4.0;
+}
+snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPositions, 3));
+
+const snowMat = new THREE.PointsMaterial({
+  color: 0xe6eff8,
+  size: 0.34,
+  transparent: true,
+  opacity: 0.72,
+  depthWrite: false
+});
+const snowSystem = new THREE.Points(snowGeo, snowMat);
+scene.add(snowSystem);
+
+function toggleBlizzardBeacon() {
+  gameState.beaconActive = !gameState.beaconActive;
+  sound.playBeaconActivate();
+  document.getElementById('beaconTag').classList.toggle('active', gameState.beaconActive);
+  showToast(
+    gameState.beaconActive
+      ? 'BLIZZARD BEACON ACTIVATED — HEAVY SNOW & DEEP WINTER FOG'
+      : 'BLIZZARD BEACON STANDBY — NORMAL TWILIGHT'
+  );
+  updateHUD();
+}
+
+/* ============================================================================
+   10. INPUT, DEBOUNCED [F] VEHICLE TOGGLE, DIALOGUE & CAMERA
+   ============================================================================ */
 const keys = new Set();
-let fLocked = false;
-let eLocked = false;
+let fKeyConsumed = false;
+let eKeyConsumed = false;
 
 window.addEventListener('keydown', (e) => {
-  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
-  startJingle();
+  const code = e.code;
+  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(code)) {
+    e.preventDefault();
+  }
 
-  const talkOpen = document.getElementById('talkPanel').classList.contains('on');
-  if (talkOpen) {
-    if (e.code === 'Digit1') pickOpt(0);
-    else if (e.code === 'Digit2') pickOpt(1);
-    else if (e.code === 'Digit3') pickOpt(2);
-    else if (e.code === 'Digit4') pickOpt(3);
-    else if (e.code === 'Escape') closeTalk();
+  if (!gameState.started) return;
+  sound.init();
+
+  if (document.getElementById('dialogueBox').classList.contains('open')) {
+    if (code === 'Digit1') selectDialogueChoice(0);
+    else if (code === 'Digit2') selectDialogueChoice(1);
+    else if (code === 'Digit3') selectDialogueChoice(2);
+    else if (code === 'Digit4') selectDialogueChoice(3);
+    else if (code === 'Escape') closeDialogue();
     return;
   }
 
-  if (e.code === 'Digit1') { state.gadget = 1; refreshHud(); }
-  else if (e.code === 'Digit2') { state.gadget = 2; refreshHud(); }
-  else if (e.code === 'KeyG') shootGadget();
-  else if (e.code === 'KeyF' && !fLocked) { fLocked = true; toggleCar(); }
-  else if (e.code === 'KeyE' && !eLocked) { eLocked = true; doInteract(); }
-  keys.add(e.code);
+  if (code === 'Digit1') {
+    gameState.gadget = 1;
+    updateHUD();
+  } else if (code === 'Digit2') {
+    gameState.gadget = 2;
+    updateHUD();
+  } else if (code === 'KeyG') {
+    launchGadget();
+  } else if (code === 'KeyF') {
+    if (!fKeyConsumed) {
+      fKeyConsumed = true;
+      toggleVehicleEntry();
+    }
+  } else if (code === 'KeyE') {
+    if (!eKeyConsumed) {
+      eKeyConsumed = true;
+      interactNearby();
+    }
+  }
+
+  keys.add(code);
 });
 
 window.addEventListener('keyup', (e) => {
   keys.delete(e.code);
-  if (e.code === 'KeyF') fLocked = false;
-  if (e.code === 'KeyE') eLocked = false;
+  if (e.code === 'KeyF') fKeyConsumed = false;
+  if (e.code === 'KeyE') eKeyConsumed = false;
+});
+
+window.addEventListener('mousedown', (e) => {
+  if (!gameState.started || e.button !== 0) return;
+  if (e.target.closest('button') || e.target.closest('#dialogueBox')) return;
+  sound.init();
+  launchGadget();
 });
 
 let camYaw = 0;
-let camPitch = 0.25;
-let drag = false;
-let lx = 0;
-let ly = 0;
+let camPitch = 0.24;
+let isDraggingCam = false;
+let lastMouseX = 0;
+let lastMouseY = 0;
 
 window.addEventListener('mousedown', (e) => {
-  if (e.target.closest('button') || e.target.closest('#talkPanel')) return;
-  startJingle();
-  if (e.button === 0) shootGadget();
-  drag = true;
-  lx = e.clientX;
-  ly = e.clientY;
+  if (!gameState.started) return;
+  if (e.target.closest('#dialogueBox')) return;
+  isDraggingCam = true;
+  lastMouseX = e.clientX;
+  lastMouseY = e.clientY;
 });
 
 window.addEventListener('mousemove', (e) => {
-  if (!drag) return;
-  camYaw -= (e.clientX - lx) * 0.0045;
-  camPitch = THREE.MathUtils.clamp(camPitch + (e.clientY - ly) * 0.0035, 0.06, 0.7);
-  lx = e.clientX;
-  ly = e.clientY;
+  if (!isDraggingCam || !gameState.started) return;
+  const dx = e.clientX - lastMouseX;
+  const dy = e.clientY - lastMouseY;
+  lastMouseX = e.clientX;
+  lastMouseY = e.clientY;
+  camYaw -= dx * 0.0045;
+  camPitch = THREE.MathUtils.clamp(camPitch + dy * 0.0035, 0.06, 0.72);
 });
 
-window.addEventListener('mouseup', () => { drag = false; });
+window.addEventListener('mouseup', () => {
+  isDraggingCam = false;
+});
 
-function nearestCar() {
-  const p = player.root.position;
+function findNearestVehicle(maxDist = 5.2) {
+  const pPos = playerRig.root.position;
+  let best = null;
+  let bestD = maxDist;
   for (const v of vehicles) {
-    if (Math.hypot(p.x - v.root.position.x, p.z - v.root.position.z) < 4.8) return v;
+    const d = Math.hypot(pPos.x - v.root.position.x, pPos.z - v.root.position.z);
+    if (d < bestD) {
+      best = v;
+      bestD = d;
+    }
   }
-  return null;
+  return best;
 }
 
-function nearestNpc() {
-  const p = player.root.position;
+function findNearestNPC(maxDist = 4.6) {
+  const pPos = playerRig.root.position;
+  let best = null;
+  let bestD = maxDist;
   for (const n of npcs) {
-    if (Math.hypot(p.x - n.x, p.z - n.z) < 4.2) return n;
+    const d = Math.hypot(pPos.x - n.x, pPos.z - n.z);
+    if (d < bestD) {
+      best = n;
+      bestD = d;
+    }
   }
-  return null;
+  return best;
 }
 
-function toggleCar() {
-  if (state.car) {
-    const v = state.car;
+function toggleVehicleEntry() {
+  if (gameState.activeVehicle) {
+    const v = gameState.activeVehicle;
     v.speed = 0;
-    const ex = v.root.position.x - Math.cos(v.root.rotation.y) * 2.5;
-    const ez = v.root.position.z + Math.sin(v.root.rotation.y) * 2.5;
-    player.root.position.set(ex, groundY(ex, ez), ez);
-    state.car = null;
-    beep(240, 0.1, 'triangle', 0.04);
-    showNote('HOPPED OUT OF ' + v.name);
-    refreshHud();
+    const exitX = v.root.position.x - Math.cos(v.root.rotation.y) * 2.8;
+    const exitZ = v.root.position.z + Math.sin(v.root.rotation.y) * 2.8;
+    playerRig.root.position.set(exitX, getTerrainHeight(exitX, exitZ), exitZ);
+    gameState.activeVehicle = null;
+    sound.playVehicleToggle(false);
+    showToast(`EXITED ${v.name}`);
+    updateHUD();
     return;
   }
-  const v = nearestCar();
-  if (v) {
-    state.car = v;
-    beep(320, 0.1, 'triangle', 0.04);
-    showNote('HOPPED IN ' + v.name);
-    refreshHud();
+
+  const nearV = findNearestVehicle(5.2);
+  if (nearV) {
+    gameState.activeVehicle = nearV;
+    sound.playVehicleToggle(true);
+    showToast(`ENTERED ${nearV.name}`);
+    updateHUD();
   }
 }
 
-function doInteract() {
-  if (state.car) return;
-  const p = player.root.position;
-  if (Math.hypot(p.x - caveX, p.z - caveZ) < 4.5) {
-    state.beacon = !state.beacon;
-    document.getElementById('beaconStatus').style.display = state.beacon ? 'block' : 'none';
-    beep(state.beacon ? 520 : 280, 0.25, 'sine', 0.06);
-    showNote(state.beacon ? 'BLIZZARD BEACON TURNED ON' : 'BLIZZARD BEACON TURNED OFF');
+function interactNearby() {
+  if (gameState.activeVehicle) return;
+  const dBeacon = Math.hypot(
+    playerRig.root.position.x - BEACON_POS.x,
+    playerRig.root.position.z - BEACON_POS.z
+  );
+  if (dBeacon < 4.5) {
+    toggleBlizzardBeacon();
     return;
   }
-  const n = nearestNpc();
-  if (n) openTalk(n, 'start');
+
+  const nearNpc = findNearestNPC(4.6);
+  if (nearNpc) {
+    openDialogue(nearNpc, 'root');
+  }
 }
 
-function openTalk(n, nodeKey) {
-  const node = n.tree[nodeKey];
-  if (!node) return closeTalk();
-  state.npc = n;
-  state.node = nodeKey;
-  document.getElementById('talkWho').textContent = n.name;
-  document.getElementById('talkLine').textContent = node.text;
-  const box = document.getElementById('talkOptions');
-  box.innerHTML = '';
-  node.opts.forEach((o, i) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'optBtn';
-    b.textContent = o.label;
-    b.onclick = () => pickOpt(i);
-    box.appendChild(b);
+function openDialogue(npc, nodeKey) {
+  gameState.activeNPC = npc;
+  gameState.activeNodeKey = nodeKey;
+  const node = npc.nodes[nodeKey];
+  if (!node) {
+    closeDialogue();
+    return;
+  }
+
+  document.getElementById('dialogueSpeaker').textContent = npc.name;
+  document.getElementById('dialogueRole').textContent = npc.role;
+  document.getElementById('dialogueText').textContent = node.text;
+
+  const choicesEl = document.getElementById('dialogueChoices');
+  choicesEl.innerHTML = '';
+
+  node.choices.forEach((ch, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'choice-btn';
+    btn.innerHTML = `<span class="choice-num">${idx + 1}.</span><span>${ch.label}</span>`;
+    btn.addEventListener('click', () => selectDialogueChoice(idx));
+    choicesEl.appendChild(btn);
   });
-  document.getElementById('talkPanel').classList.add('on');
+
+  document.getElementById('dialogueBox').classList.add('open');
 }
 
-function pickOpt(i) {
-  if (!state.npc) return;
-  const o = state.npc.tree[state.node]?.opts[i];
-  if (!o) return;
-  if (o.go) o.go();
-  if (!o.next) closeTalk();
-  else openTalk(state.npc, o.next);
+function selectDialogueChoice(index) {
+  const npc = gameState.activeNPC;
+  if (!npc) return;
+  const node = npc.nodes[gameState.activeNodeKey];
+  if (!node || !node.choices[index]) return;
+  const chosen = node.choices[index];
+  if (typeof chosen.action === 'function') {
+    chosen.action();
+  }
+  if (!chosen.next) {
+    closeDialogue();
+  } else {
+    openDialogue(npc, chosen.next);
+  }
 }
 
-function closeTalk() {
-  state.npc = null;
-  document.getElementById('talkPanel').classList.remove('on');
+function closeDialogue() {
+  gameState.activeNPC = null;
+  document.getElementById('dialogueBox').classList.remove('open');
 }
 
-let noteTimer = null;
-function showNote(msg) {
-  const el = document.getElementById('msgNote');
+/* ============================================================================
+   11. HUD & GTA-STYLE RADAR MINIMAP RENDERER
+   ============================================================================ */
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
   el.textContent = msg;
-  el.classList.add('on');
-  clearTimeout(noteTimer);
-  noteTimer = setTimeout(() => el.classList.remove('on'), 2400);
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
 }
 
-function refreshHud() {
-  document.getElementById('cheerVal').textContent = state.cheer;
-  document.getElementById('giftsVal').textContent = state.gifts;
-  document.getElementById('levelVal').textContent = state.level;
-  document.getElementById('gadgetInfo').textContent = state.gadget === 1 ? '[1] SNOWBALL' : '[2] PRESENT CANNON';
+function updateHUD() {
+  document.getElementById('statCheer').textContent = gameState.cheer;
+  document.getElementById('statGifts').textContent = gameState.gifts;
+  document.getElementById('statLevel').textContent = gameState.level;
 
-  const m = state.mission ? missions[state.mission] : null;
-  document.getElementById('missionName').textContent = m ? m.kind + ': ' + m.title : 'FREE ROAM';
-  document.getElementById('missionDesc').textContent = m ? m.desc : 'Walk up to someone and hit E to chat, or just cruise around.';
-  document.getElementById('missionCount').textContent = m ? m.prog() : (state.doneMissions.size ? 'DONE: ' + state.doneMissions.size : '');
+  document.getElementById('slot1').classList.toggle('active', gameState.gadget === 1);
+  document.getElementById('slot2').classList.toggle('active', gameState.gadget === 2);
+
+  const mTitle = document.getElementById('missionTitle');
+  const mObj = document.getElementById('missionObjective');
+  const mProg = document.getElementById('missionProgress');
+
+  if (gameState.activeMission && MISSIONS[gameState.activeMission]) {
+    const m = MISSIONS[gameState.activeMission];
+    mTitle.textContent = `${m.type} — ${m.title}`;
+    mObj.textContent = m.objective;
+    mProg.textContent = m.getProgress();
+  } else {
+    mTitle.textContent = 'FREE ROAM';
+    mObj.textContent = 'Speak with an NPC using [E] to start a mission or explore the map.';
+    mProg.textContent = gameState.completedMissions.size > 0
+      ? `COMPLETED MISSIONS: ${gameState.completedMissions.size}`
+      : '';
+  }
 }
 
-const rCanvas = document.getElementById('radar');
-const rCtx = rCanvas.getContext('2d');
-function drawRadar(px, pz, yaw) {
-  const w = rCanvas.width;
-  const h = rCanvas.height;
-  const cx = w / 2;
-  const cy = h / 2;
-  const sc = (w * 0.45) / 160;
+const radarCanvas = document.getElementById('radarCanvas');
+const rCtx = radarCanvas.getContext('2d');
 
-  rCtx.clearRect(0, 0, w, h);
-  rCtx.fillStyle = '#101822';
-  rCtx.fillRect(0, 0, w, h);
+function drawRadar(px, pz, heading) {
+  const size = radarCanvas.width;
+  const cx = size * 0.5;
+  const cy = size * 0.5;
+  const radius = size * 0.47;
+  const range = 175;
+  const scale = radius / range;
+
+  rCtx.clearRect(0, 0, size, size);
+  rCtx.save();
+  rCtx.beginPath();
+  rCtx.arc(cx, cy, radius, 0, Math.PI * 2);
+  rCtx.clip();
+
+  rCtx.fillStyle = '#0f1722';
+  rCtx.fillRect(0, 0, size, size);
 
   rCtx.save();
   rCtx.translate(cx, cy);
-  rCtx.rotate(yaw);
+  rCtx.rotate(heading);
 
-  rCtx.strokeStyle = '#536275';
-  rCtx.lineWidth = 4;
-  for (const [x1, z1, x2, z2] of roads) {
+  const lakeDx = (0 - px) * scale;
+  const lakeDz = (185 - pz) * scale;
+  rCtx.fillStyle = '#233c52';
+  rCtx.beginPath();
+  rCtx.arc(lakeDx, lakeDz, 72 * scale, 0, Math.PI * 2);
+  rCtx.fill();
+
+  rCtx.strokeStyle = '#475569';
+  rCtx.lineWidth = 6.5;
+  rCtx.lineCap = 'round';
+  for (const seg of roadSegments) {
     rCtx.beginPath();
-    rCtx.moveTo((x1 - px) * sc, (z1 - pz) * sc);
-    rCtx.lineTo((x2 - px) * sc, (z2 - pz) * sc);
+    rCtx.moveTo((seg.x1 - px) * scale, (seg.z1 - pz) * scale);
+    rCtx.lineTo((seg.x2 - px) * scale, (seg.z2 - pz) * scale);
     rCtx.stroke();
   }
 
-  rCtx.font = 'bold 8px Tahoma';
-  rCtx.textAlign = 'center';
-  rCtx.fillStyle = 'rgba(220,230,240,0.45)';
-  for (const a of areas) {
-    const ax = (a.x - px) * sc;
-    const az = (a.z - pz) * sc;
-    if (Math.hypot(ax, az) < cx - 6) rCtx.fillText(a.name, ax, az);
+  rCtx.strokeStyle = 'rgba(215, 226, 240, 0.08)';
+  rCtx.lineWidth = 1;
+  for (let g = -400; g <= 400; g += 100) {
+    rCtx.beginPath();
+    rCtx.moveTo((g - px) * scale, (-500 - pz) * scale);
+    rCtx.lineTo((g - px) * scale, (500 - pz) * scale);
+    rCtx.stroke();
+
+    rCtx.beginPath();
+    rCtx.moveTo((-500 - px) * scale, (g - pz) * scale);
+    rCtx.lineTo((500 - px) * scale, (g - pz) * scale);
+    rCtx.stroke();
   }
 
-  rCtx.fillStyle = '#5ca8e6';
+  rCtx.font = '700 13px Oswald, sans-serif';
+  rCtx.textAlign = 'center';
+  for (const d of DISTRICTS) {
+    const dx = (d.x - px) * scale;
+    const dz = (d.z - pz) * scale;
+    if (Math.hypot(dx, dz) < radius * 0.92) {
+      rCtx.fillStyle = 'rgba(215, 226, 240, 0.34)';
+      rCtx.fillText(d.name, dx, dz);
+    }
+  }
+
   for (const v of vehicles) {
-    rCtx.fillRect((v.root.position.x - px) * sc - 3, (v.root.position.z - pz) * sc - 3, 6, 6);
+    const vx = (v.root.position.x - px) * scale;
+    const vz = (v.root.position.z - pz) * scale;
+    const dist = Math.hypot(vx, vz);
+    if (dist <= radius - 6) {
+      rCtx.fillStyle = '#5da9e9';
+      rCtx.beginPath();
+      rCtx.arc(vx, vz, 5.5, 0, Math.PI * 2);
+      rCtx.fill();
+    }
   }
 
   for (const n of npcs) {
-    rCtx.fillStyle = n.name === 'SANTA' ? '#e0483e' : '#f0b354';
-    rCtx.beginPath();
-    rCtx.arc((n.x - px) * sc, (n.z - pz) * sc, n.name === 'SANTA' ? 4.5 : 3.5, 0, Math.PI * 2);
-    rCtx.fill();
+    const nx = (n.x - px) * scale;
+    const nz = (n.z - pz) * scale;
+    const dist = Math.hypot(nx, nz);
+    const isSanta = n.id === 'santa';
+    const color = isSanta ? '#d9483b' : '#e2a44c';
+
+    if (dist <= radius - 8) {
+      rCtx.fillStyle = color;
+      rCtx.beginPath();
+      rCtx.arc(nx, nz, isSanta ? 7.2 : 5.5, 0, Math.PI * 2);
+      rCtx.fill();
+    } else if (isSanta || gameState.activeMission) {
+      const ang = Math.atan2(nz, nx);
+      const rx = Math.cos(ang) * (radius - 9);
+      const rz = Math.sin(ang) * (radius - 9);
+      rCtx.fillStyle = color;
+      rCtx.beginPath();
+      rCtx.arc(rx, rz, 5.5, 0, Math.PI * 2);
+      rCtx.fill();
+    }
   }
 
-  if (state.mission) {
-    rCtx.strokeStyle = '#f0b354';
-    rCtx.lineWidth = 1.5;
-    for (const d of drops) {
-      rCtx.beginPath();
-      rCtx.arc((d.x - px) * sc, (d.z - pz) * sc, 5, 0, Math.PI * 2);
-      rCtx.stroke();
+  if (gameState.activeMission) {
+    for (const dz of deliveryZones) {
+      const mx = (dz.x - px) * scale;
+      const mz = (dz.z - pz) * scale;
+      const dist = Math.hypot(mx, mz);
+      if (dist <= radius - 8) {
+        rCtx.strokeStyle = '#e2a44c';
+        rCtx.lineWidth = 2.5;
+        rCtx.beginPath();
+        rCtx.arc(mx, mz, 7, 0, Math.PI * 2);
+        rCtx.stroke();
+      } else {
+        const ang = Math.atan2(mz, mx);
+        rCtx.fillStyle = '#e2a44c';
+        rCtx.beginPath();
+        rCtx.arc(Math.cos(ang) * (radius - 9), Math.sin(ang) * (radius - 9), 5, 0, Math.PI * 2);
+        rCtx.fill();
+      }
     }
   }
 
   rCtx.restore();
 
-  rCtx.fillStyle = '#ffffff';
+  rCtx.fillStyle = '#eef2f7';
   rCtx.beginPath();
-  rCtx.moveTo(cx, cy - 6);
-  rCtx.lineTo(cx + 4.5, cy + 5);
-  rCtx.lineTo(cx - 4.5, cy + 5);
+  rCtx.moveTo(cx, cy - 9);
+  rCtx.lineTo(cx + 6.5, cy + 7);
+  rCtx.lineTo(cx, cy + 3.5);
+  rCtx.lineTo(cx - 6.5, cy + 7);
   rCtx.closePath();
   rCtx.fill();
 
-  document.getElementById('areaLabel').textContent = getArea(px, pz);
+  rCtx.strokeStyle = 'rgba(215, 226, 240, 0.25)';
+  rCtx.lineWidth = 2;
+  rCtx.beginPath();
+  rCtx.arc(cx, cy, radius - 1, 0, Math.PI * 2);
+  rCtx.stroke();
+
+  rCtx.restore();
+
+  document.getElementById('radarDistrict').textContent = getDistrictAt(px, pz);
 }
 
-refreshHud();
+/* ============================================================================
+   12. MAIN SIMULATION LOOP
+   ============================================================================ */
+document.getElementById('playBtn').addEventListener('click', () => {
+  sound.init();
+  gameState.started = true;
+  document.getElementById('titleOverlay').classList.add('hidden');
+  document.getElementById('hud').classList.add('visible');
+  updateHUD();
+  showToast('WELCOME TO CHRISTMAS VALLEY — PRESS [E] NEAR NPCS OR [F] NEAR VEHICLES');
+});
 
 const clock = new THREE.Clock();
 
-function keepInBounds(pos, rad) {
-  pos.x = THREE.MathUtils.clamp(pos.x, -485, 485);
-  pos.z = THREE.MathUtils.clamp(pos.z, -485, 485);
-  for (const b of blockers) {
-    const dx = pos.x - b.x;
-    const dz = pos.z - b.z;
+function resolveCollisions(pos, radius = 0.85) {
+  pos.x = THREE.MathUtils.clamp(pos.x, -WORLD_HALF + 12, WORLD_HALF - 12);
+  pos.z = THREE.MathUtils.clamp(pos.z, -WORLD_HALF + 12, WORLD_HALF - 12);
+  for (const c of colliders) {
+    const dx = pos.x - c.x;
+    const dz = pos.z - c.z;
     const d = Math.hypot(dx, dz);
-    if (d < b.r + rad && d > 0.001) {
-      pos.x = b.x + (dx / d) * (b.r + rad);
-      pos.z = b.z + (dz / d) * (b.r + rad);
+    const minD = c.r + radius;
+    if (d < minD && d > 0.0001) {
+      const push = (minD - d) / d;
+      pos.x += dx * push;
+      pos.z += dz * push;
     }
   }
 }
 
-function loop() {
-  requestAnimationFrame(loop);
-  const dt = Math.min(clock.getDelta(), 0.05);
-  const t = clock.getElapsedTime();
+function updatePlayer(dt, elapsed) {
+  if (gameState.activeVehicle) {
+    const v = gameState.activeVehicle;
+    const throttle = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) -
+      (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0);
+    const turnIn = (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) -
+      (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0);
 
-  const talkOpen = document.getElementById('talkPanel').classList.contains('on');
-  const f = talkOpen ? 0 : (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0);
-  const s = talkOpen ? 0 : (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
+    const maxSpeed = v.kind === 'snowmobile' ? 30 : v.kind === 'sleigh' ? 26 : 22;
+    const accel = v.kind === 'sleigh' ? 22 : 18;
 
-  if (state.car) {
-    const v = state.car;
-    const top = v.kind === 'snowmobile' ? 28 : v.kind === 'sleigh' ? 24 : 20;
-    if (f !== 0) v.speed += f * 18 * dt;
-    else v.speed *= Math.pow(0.2, dt);
-    v.speed = THREE.MathUtils.clamp(v.speed, -10, top);
-
-    if (Math.abs(v.speed) > 0.2) {
-      v.root.rotation.y -= s * 2.0 * (v.speed >= 0 ? 1 : -1) * dt;
+    if (throttle !== 0) {
+      v.speed += throttle * accel * dt;
+    } else {
+      v.speed *= Math.pow(0.18, dt);
+      if (Math.abs(v.speed) < 0.08) v.speed = 0;
     }
-    v.root.position.x += Math.sin(v.root.rotation.y) * v.speed * dt;
-    v.root.position.z += Math.cos(v.root.rotation.y) * v.speed * dt;
-    keepInBounds(v.root.position, 1.5);
-    v.root.position.y = groundY(v.root.position.x, v.root.position.z);
-    for (const w of v.wheels) w.rotation.x += v.speed * dt * 1.6;
+    v.speed = THREE.MathUtils.clamp(v.speed, -maxSpeed * 0.45, maxSpeed);
 
-    player.root.position.copy(v.root.position);
-    player.root.position.y += 0.2;
-    player.root.rotation.y = v.root.rotation.y;
-    stepRig(player, Math.abs(v.speed) > 0.4, t, true);
-  } else {
-    const len = Math.hypot(f, s);
-    let moving = false;
-    if (len > 0) {
-      moving = true;
-      const nf = f / len;
-      const ns = s / len;
-      const dx = -Math.sin(camYaw) * nf + Math.cos(camYaw) * ns;
-      const dz = -Math.cos(camYaw) * nf - Math.sin(camYaw) * ns;
-      const spd = keys.has('ShiftLeft') ? 13 : 8.5;
-      player.root.position.x += dx * spd * dt;
-      player.root.position.z += dz * spd * dt;
-      keepInBounds(player.root.position, 0.7);
-      player.root.rotation.y = Math.atan2(dx, dz);
+    const turnRate = v.kind === 'snowmobile' ? 2.35 : 1.85;
+    if (Math.abs(v.speed) > 0.25) {
+      const dirSign = v.speed >= 0 ? 1 : -1;
+      v.root.rotation.y += turnIn * turnRate * dirSign * dt;
     }
-    player.root.position.y = groundY(player.root.position.x, player.root.position.z);
-    stepRig(player, moving, t, false);
+
+    const fwdX = Math.sin(v.root.rotation.y);
+    const fwdZ = Math.cos(v.root.rotation.y);
+    v.root.position.x += fwdX * v.speed * dt;
+    v.root.position.z += fwdZ * v.speed * dt;
+    resolveCollisions(v.root.position, 1.5);
+
+    const gy = getTerrainHeight(v.root.position.x, v.root.position.z);
+    v.root.position.y = THREE.MathUtils.lerp(v.root.position.y, gy, 0.28);
+
+    const frontY = getTerrainHeight(v.root.position.x + fwdX * 1.5, v.root.position.z + fwdZ * 1.5);
+    const pitch = -Math.atan2(frontY - gy, 1.5);
+    v.root.rotation.x = THREE.MathUtils.lerp(v.root.rotation.x, pitch * 0.75, 0.2);
+    v.root.rotation.z = THREE.MathUtils.lerp(v.root.rotation.z, -turnIn * (Math.abs(v.speed) / maxSpeed) * 0.08, 0.2);
+
+    for (const w of v.wheels) {
+      w.rotation.x += v.speed * dt * 1.8;
+    }
+    for (const s of v.skis) {
+      s.rotation.y = turnIn * 0.22;
+    }
+
+    playerRig.root.position.set(
+      v.root.position.x,
+      v.root.position.y + v.seatOffset,
+      v.root.position.z
+    );
+    playerRig.root.rotation.y = v.root.rotation.y;
+    animateCharacterRig(playerRig, Math.abs(v.speed) / maxSpeed, elapsed, true);
+    return;
   }
 
-  const px = player.root.position.x;
-  const pz = player.root.position.z;
+  let moveF = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) -
+    (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0);
+  let moveR = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) -
+    (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
 
-  const dist = state.car ? 9 : 6.2;
-  const cx = px + Math.sin(camYaw) * dist + Math.cos(camYaw) * 0.7;
-  const cz = pz + Math.cos(camYaw) * dist - Math.sin(camYaw) * 0.7;
-  const cy = Math.max(groundY(cx, cz) + 1.4, player.root.position.y + (state.car ? 3.6 : 2.5) + Math.sin(camPitch) * 3);
-  camera.position.lerp(new THREE.Vector3(cx, cy, cz), Math.min(1, dt * 10));
-  camera.lookAt(px, player.root.position.y + 1.5, pz);
-
-  scene.fog.density = THREE.MathUtils.lerp(scene.fog.density, state.beacon ? 0.008 : 0.0022, dt * 2);
-  snowMat.size = state.beacon ? 0.5 : 0.32;
-  snowMat.opacity = state.beacon ? 0.92 : 0.7;
-  beaconCrystal.rotation.y += dt * 1.5;
-
-  const sp = snowGeo.attributes.position;
-  for (let i = 0; i < SNOW_N; i++) {
-    let x = sp.getX(i);
-    let y = sp.getY(i) - (state.beacon ? 13 : 5.5) * dt;
-    let z = sp.getZ(i);
-    if (y < 0) y = 38;
-    if (x - px > 60) x -= 120;
-    if (x - px < -60) x += 120;
-    if (z - pz > 60) z -= 120;
-    if (z - pz < -60) z += 120;
-    sp.setXYZ(i, x, y, z);
+  if (document.getElementById('dialogueBox').classList.contains('open')) {
+    moveF = 0;
+    moveR = 0;
   }
-  sp.needsUpdate = true;
 
-  for (const p of pickups) {
-    if (p.taken) continue;
-    p.m.rotation.y += dt * 1.6;
-    if (Math.hypot(px - p.x, pz - p.z) < 2.1) {
-      p.taken = true;
-      p.m.visible = false;
-      beep(660, 0.14, 'sine', 0.05);
-      if (p.cane) { state.canes++; state.cheer += 25; }
-      else { state.gifts++; state.cheer += 35; }
-      state.level = 1 + Math.floor(state.cheer / 250);
-      checkMission();
-      refreshHud();
+  const len = Math.hypot(moveF, moveR);
+  let speedNorm = 0;
+
+  if (len > 0) {
+    const nf = moveF / len;
+    const nr = moveR / len;
+    const camFwdX = -Math.sin(camYaw);
+    const camFwdZ = -Math.cos(camYaw);
+    const camRightX = Math.cos(camYaw);
+    const camRightZ = -Math.sin(camYaw);
+
+    const dirX = camFwdX * nf + camRightX * nr;
+    const dirZ = camFwdZ * nf + camRightZ * nr;
+    const walkSpeed = keys.has('ShiftLeft') || keys.has('ShiftRight') ? 13.5 : 8.5;
+
+    playerRig.root.position.x += dirX * walkSpeed * dt;
+    playerRig.root.position.z += dirZ * walkSpeed * dt;
+    resolveCollisions(playerRig.root.position, 0.75);
+
+    const targetYaw = Math.atan2(dirX, dirZ);
+    let diff = targetYaw - playerRig.root.rotation.y;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    playerRig.root.rotation.y += diff * Math.min(1, dt * 14);
+    speedNorm = walkSpeed / 8.5;
+  }
+
+  const py = getTerrainHeight(playerRig.root.position.x, playerRig.root.position.z);
+  playerRig.root.position.y = THREE.MathUtils.lerp(playerRig.root.position.y, py, 0.25);
+  playerRig.root.rotation.x = 0;
+  playerRig.root.rotation.z = 0;
+  animateCharacterRig(playerRig, speedNorm, elapsed, false);
+}
+
+function updateCamera(dt) {
+  const focus = playerRig.root.position;
+  const dist = gameState.activeVehicle ? 9.5 : 6.4;
+  const height = gameState.activeVehicle ? 3.8 : 2.55;
+
+  const sinY = Math.sin(camYaw);
+  const cosY = Math.cos(camYaw);
+  const shoulder = gameState.activeVehicle ? 0.5 : 0.75;
+
+  const desiredX = focus.x + sinY * dist + cosY * shoulder;
+  const desiredZ = focus.z + cosY * dist - sinY * shoulder;
+  const desiredY = Math.max(getTerrainHeight(desiredX, desiredZ) + 1.4, focus.y + height + Math.sin(camPitch) * 3.2);
+
+  camera.position.lerp(new THREE.Vector3(desiredX, desiredY, desiredZ), Math.min(1, dt * 11));
+  camera.lookAt(focus.x - sinY * 1.2, focus.y + 1.55, focus.z - cosY * 1.2);
+}
+
+function updateWorldAndEntities(dt, elapsed) {
+  const px = playerRig.root.position.x;
+  const pz = playerRig.root.position.z;
+
+  moonLight.position.set(px + 130, 195, pz + 110);
+  moonLight.target.position.set(px, 0, pz);
+
+  const targetFog = gameState.beaconActive ? 0.0085 : 0.0024;
+  scene.fog.density = THREE.MathUtils.lerp(scene.fog.density, targetFog, dt * 2.5);
+  const targetFogCol = gameState.beaconActive ? new THREE.Color(0x283c54) : baseFogColor;
+  scene.fog.color.lerp(targetFogCol, dt * 2.5);
+  scene.background.lerp(gameState.beaconActive ? new THREE.Color(0x1f3045) : baseSkyColor, dt * 2.5);
+
+  snowMat.size = gameState.beaconActive ? 0.52 : 0.34;
+  snowMat.opacity = gameState.beaconActive ? 0.92 : 0.72;
+  const snowSpeedMult = gameState.beaconActive ? 2.35 : 1.0;
+
+  const sAttr = snowGeo.attributes.position;
+  for (let i = 0; i < SNOW_COUNT; i++) {
+    let sx = sAttr.getX(i);
+    let sy = sAttr.getY(i);
+    let sz = sAttr.getZ(i);
+
+    sy -= snowSpeeds[i] * snowSpeedMult * dt;
+    sx += Math.sin(elapsed * 1.3 + i) * (gameState.beaconActive ? 3.5 : 1.1) * dt;
+    sz += Math.cos(elapsed * 1.1 + i * 0.7) * (gameState.beaconActive ? 2.4 : 0.8) * dt;
+
+    if (sy < 0) sy = 46;
+    if (sx - px > 70) sx -= 140;
+    if (sx - px < -70) sx += 140;
+    if (sz - pz > 70) sz -= 140;
+    if (sz - pz < -70) sz += 140;
+
+    sAttr.setXYZ(i, sx, sy, sz);
+  }
+  sAttr.needsUpdate = true;
+
+  for (const sm of chimneySmokes) {
+    sm.phase = (sm.phase + dt * 0.22) % 1;
+    sm.mesh.position.x = sm.baseX + Math.sin(elapsed + sm.phase * 6) * 0.9 + sm.phase * 1.8;
+    sm.mesh.position.y = sm.baseY + sm.phase * 5.2;
+    sm.mesh.position.z = sm.baseZ + Math.cos(elapsed * 0.8 + sm.phase * 5) * 0.7;
+    const sc = 0.65 + sm.phase * 1.35;
+    sm.mesh.scale.setScalar(sc);
+  }
+
+  const haloScale = gameState.beaconActive ? 1.35 : 1.0;
+  for (const h of streetLampHalos) {
+    h.scale.setScalar(haloScale);
+  }
+  for (const pl of warmPointLights) {
+    pl.intensity = gameState.beaconActive ? 28 : 18;
+  }
+
+  beaconCrystal.rotation.y += dt * 1.4;
+  beaconCrystal.position.y = 2.55 + Math.sin(elapsed * 2.5) * 0.18;
+  beaconCrystalMat.emissiveIntensity = gameState.beaconActive ? 1.8 : 0.7;
+
+  starTop.rotation.y += dt * 1.2;
+
+  for (const c of collectibles) {
+    if (c.collected) continue;
+    c.mesh.rotation.y += dt * 1.8;
+    c.mesh.position.y = getTerrainHeight(c.x, c.z) + 0.65 + Math.sin(elapsed * 3 + c.phase) * 0.14;
+    if (Math.hypot(px - c.x, pz - c.z) < 2.2) {
+      c.collected = true;
+      c.mesh.visible = false;
+      sound.playGiftCollect();
+      if (c.isCandy) {
+        gameState.candyCollected++;
+        gameState.cheer += 25;
+        showToast('CANDY CANE COLLECTED (+25 CHEER)');
+      } else {
+        gameState.gifts++;
+        gameState.cheer += 35;
+        showToast('GIFT COLLECTED (+1 GIFT, +35 CHEER)');
+      }
+      gameState.level = 1 + Math.floor(gameState.cheer / 250);
+      checkMissionProgress();
+      updateHUD();
     }
   }
 
-  for (const r of deerList) {
+  for (const r of reindeerEntities) {
     if (r.found) continue;
-    r.x += Math.sin(r.yaw) * 2.2 * dt;
-    r.z += Math.cos(r.yaw) * 2.2 * dt;
-    r.g.position.set(r.x, groundY(r.x, r.z), r.z);
-    r.g.rotation.y = r.yaw;
-    if (Math.hypot(px - r.x, pz - r.z) < 3.2) {
+    r.timer -= dt;
+    if (r.timer <= 0) {
+      r.timer = 2 + rand() * 2.5;
+      r.yaw = Math.atan2(r.homeX - r.x, r.homeZ - r.z) + (rand() - 0.5) * 1.8;
+    }
+    r.x += Math.sin(r.yaw) * 2.6 * dt;
+    r.z += Math.cos(r.yaw) * 2.6 * dt;
+    const ry = getTerrainHeight(r.x, r.z);
+    r.mesh.position.set(r.x, ry, r.z);
+    r.mesh.rotation.y = r.yaw;
+    r.legs.forEach((lg, idx) => {
+      lg.rotation.x = Math.sin(elapsed * 8 + idx * Math.PI) * 0.45;
+    });
+
+    if (Math.hypot(px - r.x, pz - r.z) < 3.4) {
       r.found = true;
-      r.g.visible = false;
-      state.reindeer++;
-      state.cheer += 55;
-      beep(700, 0.16, 'sine', 0.05);
-      checkMission();
-      refreshHud();
+      r.mesh.visible = false;
+      gameState.reindeerFound++;
+      gameState.cheer += 60;
+      sound.playGiftCollect();
+      showToast('REINDEER LOCATED (+60 CHEER)');
+      checkMissionProgress();
+      updateHUD();
     }
   }
 
-  for (const d of drops) {
-    if (d.cd > 0) d.cd -= dt;
-    d.r.rotation.z += dt * 0.6;
-    if (state.mission && d.cd <= 0 && Math.hypot(px - d.x, pz - d.z) < 3.0) {
-      d.cd = 3.5;
-      state.drops++;
-      state.cheer += 45;
-      beep(620, 0.14, 'triangle', 0.05);
-      checkMission();
-      refreshHud();
+  for (const dz of deliveryZones) {
+    if (dz.cooldown > 0) dz.cooldown -= dt;
+    dz.ring.rotation.z += dt * 0.7;
+    if (gameState.activeMission && dz.cooldown <= 0 && Math.hypot(px - dz.x, pz - dz.z) < 3.2) {
+      dz.cooldown = 4.0;
+      gameState.deliveriesDone++;
+      gameState.cheer += 50;
+      sound.playGiftCollect();
+      showToast('DELIVERY COMPLETED (+50 CHEER)');
+      checkMissionProgress();
+      updateHUD();
     }
   }
 
-  for (let i = shots.length - 1; i >= 0; i--) {
-    const sh = shots[i];
-    sh.life -= dt;
-    sh.vel.y -= 13 * dt;
-    sh.mesh.position.addScaledVector(sh.vel, dt);
-    for (const tg of targets) {
-      if (sh.mesh.position.distanceTo(new THREE.Vector3(tg.x, tg.y, tg.z)) < 1.7) {
-        state.hits++;
-        state.cheer += 35;
-        beep(740, 0.14, 'sine', 0.05);
-        checkMission();
-        refreshHud();
-        sh.life = 0;
+  for (let i = projectiles.length - 1; i >= 0; i--) {
+    const p = projectiles[i];
+    p.life -= dt;
+    p.vel.y -= 13.5 * dt;
+    p.mesh.position.addScaledVector(p.vel, dt);
+    if (p.isCannon) {
+      p.mesh.rotation.x += dt * 6;
+      p.mesh.rotation.y += dt * 5;
+    }
+
+    for (const tb of targetBoards) {
+      if (Math.hypot(p.mesh.position.x - tb.x, p.mesh.position.y - tb.y, p.mesh.position.z - tb.z) < 1.85) {
+        gameState.targetsHit++;
+        gameState.cheer += p.isCannon ? 45 : 30;
+        sound.playGiftCollect();
+        showToast(p.isCannon ? 'PRESENT CANNON HIT (+45 CHEER)' : 'TARGET HIT (+30 CHEER)');
+        checkMissionProgress();
+        updateHUD();
+        p.life = 0;
         break;
       }
     }
-    if (sh.life <= 0 || sh.mesh.position.y < groundY(sh.mesh.position.x, sh.mesh.position.z)) {
-      scene.remove(sh.mesh);
-      shots.splice(i, 1);
+
+    const groundY = getTerrainHeight(p.mesh.position.x, p.mesh.position.z);
+    if (p.mesh.position.y <= groundY + 0.15 || p.life <= 0) {
+      scene.remove(p.mesh);
+      projectiles.splice(i, 1);
     }
   }
 
-  for (const n of npcs) stepRig(n.rig, false, t, false);
+  for (const n of npcs) {
+    n.marker.position.y = getTerrainHeight(n.x, n.z) + (n.rig.isSnowman ? 5.1 : 3.45) + Math.sin(elapsed * 3 + n.x) * 0.16;
+    animateCharacterRig(n.rig, 0, elapsed, false);
+  }
 
-  const tip = document.getElementById('actionTip');
-  if (state.car) {
-    tip.textContent = '[F] EXIT ' + state.car.name;
-    tip.classList.add('on');
-  } else if (!talkOpen) {
-    const nc = nearestCar();
-    const nn = nearestNpc();
-    if (Math.hypot(px - caveX, pz - caveZ) < 4.5) {
-      tip.textContent = '[E] BLIZZARD BEACON';
-      tip.classList.add('on');
-    } else if (nn) {
-      tip.textContent = '[E] TALK TO ' + nn.name;
-      tip.classList.add('on');
-    } else if (nc) {
-      tip.textContent = '[F] ENTER ' + nc.name;
-      tip.classList.add('on');
+  const promptEl = document.getElementById('contextPrompt');
+  if (!gameState.activeVehicle && !document.getElementById('dialogueBox').classList.contains('open')) {
+    const dBeacon = Math.hypot(px - BEACON_POS.x, pz - BEACON_POS.z);
+    const nearNpc = findNearestNPC(4.6);
+    const nearVeh = findNearestVehicle(5.2);
+
+    if (dBeacon < 4.5) {
+      promptEl.innerHTML = `<kbd>[E]</kbd> ${gameState.beaconActive ? 'DEACTIVATE BLIZZARD BEACON' : 'ACTIVATE BLIZZARD BEACON'}`;
+      promptEl.classList.add('visible');
+    } else if (nearNpc) {
+      promptEl.innerHTML = `<kbd>[E]</kbd> TALK TO ${nearNpc.name}`;
+      promptEl.classList.add('visible');
+    } else if (nearVeh) {
+      promptEl.innerHTML = `<kbd>[F]</kbd> ENTER ${nearVeh.name}`;
+      promptEl.classList.add('visible');
     } else {
-      tip.classList.remove('on');
+      promptEl.classList.remove('visible');
     }
+  } else if (gameState.activeVehicle) {
+    promptEl.innerHTML = `<kbd>[F]</kbd> EXIT ${gameState.activeVehicle.name}`;
+    promptEl.classList.add('visible');
   } else {
-    tip.classList.remove('on');
+    promptEl.classList.remove('visible');
   }
 
-  drawRadar(px, pz, state.car ? state.car.root.rotation.y : player.root.rotation.y);
+  const heading = gameState.activeVehicle ? gameState.activeVehicle.root.rotation.y : playerRig.root.rotation.y;
+  drawRadar(px, pz, heading);
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const elapsed = clock.getElapsedTime();
+
+  if (gameState.started) {
+    updatePlayer(dt, elapsed);
+    updateCamera(dt);
+    updateWorldAndEntities(dt, elapsed);
+  } else {
+    const orbitAngle = elapsed * 0.12;
+    const ox = Math.sin(orbitAngle) * 34;
+    const oz = Math.cos(orbitAngle) * 34 + 6;
+    const oy = getTerrainHeight(ox, oz) + 9.5;
+    camera.position.set(ox, oy, oz);
+    camera.lookAt(0, getTerrainHeight(0, 0) + 3.5, -6);
+  }
+
   renderer.render(scene, camera);
 }
 
@@ -1523,7 +3218,7 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-loop();
+animate();
 </script>
 </body>
 </html>
