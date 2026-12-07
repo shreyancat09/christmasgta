@@ -16,67 +16,138 @@
 
 body{
     overflow:hidden;
-    font-family:Segoe UI,sans-serif;
-    background:#0b1220;
+    font-family:Arial, Helvetica, sans-serif;
+    background:#111;
     color:white;
 }
-
-/* HUD */
 
 #hud{
     position:fixed;
     top:20px;
-    left:20px;
-    z-index:1000;
+    right:20px;
+    z-index:100;
+    text-align:right;
 }
 
-#hud h1{
-    font-size:2rem;
-    margin-bottom:15px;
-    color:white;
-    text-shadow:0 0 15px rgba(255,255,255,.5);
+.stat{
+    font-size:22px;
+    font-weight:bold;
+    margin-bottom:5px;
+
+    text-shadow:
+    2px 2px 2px black;
 }
 
-#stats{
-    background:rgba(0,0,0,.6);
-    padding:15px;
-    border-radius:10px;
-    margin-bottom:15px;
-    width:220px;
-    backdrop-filter:blur(10px);
+#cheer{
+    color:#ffffff;
 }
 
-#stats p{
-    margin:8px 0;
+#gifts{
+    color:#7CFC00;
 }
 
-#mission{
-    background:rgba(0,0,0,.6);
-    padding:15px;
-    border-radius:10px;
-    width:300px;
-    backdrop-filter:blur(10px);
-}
-
-#mission h2{
-    margin-bottom:10px;
+#level{
     color:#ffd700;
 }
+    
+#missionBox{
 
-#cheer,
-#gifts,
-#level{
-    color:#7CFC00;
-    font-weight:bold;
+    position:fixed;
+    bottom:30px;
+    left:50%;
+
+    transform:translateX(-50%);
+
+    background:
+    rgba(0,0,0,.8);
+
+    padding:15px 25px;
+
+    border-left:
+    4px solid #cc0000;
+
+    min-width:350px;
+
+    z-index:100;
 }
 
-/* Canvas */
+#missionText{
+
+    font-size:18px;
+}
+
+#minimap{
+
+    position:fixed;
+
+    left:20px;
+    bottom:20px;
+
+    width:180px;
+    height:180px;
+
+    border:3px solid white;
+
+    background:#222;
+
+    z-index:100;
+}
+
+#dialogue{
+
+    position:fixed;
+
+    left:50%;
+    bottom:230px;
+
+    transform:
+    translateX(-50%);
+
+    width:600px;
+
+    background:
+    rgba(0,0,0,.90);
+
+    padding:20px;
+
+    display:none;
+
+    z-index:150;
+}
+
+#npcName{
+
+    color:#ffd700;
+
+    margin-bottom:10px;
+}
+
+#dialogueText{
+
+    line-height:1.6;
+}
+
+#controls{
+
+    position:fixed;
+
+    top:20px;
+    left:20px;
+
+    background:
+    rgba(0,0,0,.65);
+
+    padding:10px;
+
+    font-size:14px;
+
+    z-index:100;
+}
 
 canvas{
-    position:fixed;
-    top:0;
-    left:0;
-    z-index:1;
+
+    display:block;
+
 }
 
 </style>
@@ -85,9 +156,9 @@ canvas{
 
 <script type="importmap">
 {
-    "imports":{
-        "three":"https://unpkg.com/three@0.169.0/build/three.module.js"
-    }
+"imports":{
+"three":"https://unpkg.com/three@0.169.0/build/three.module.js"
+}
 }
 </script>
 
@@ -95,26 +166,191 @@ canvas{
 
 <body>
 
+<!-- GTA HUD -->
+
 <div id="hud">
 
-    <h1>GTA: Christmas Edition</h1>
+<div class="stat">
+CHEER:
+<span id="cheer">0</span>
+</div>
 
-    <div id="stats">
-        <p>Cheer: <span id="cheer">0</span></p>
-        <p>Gifts: <span id="gifts">0</span></p>
-        <p>Level: <span id="level">1</span></p>
-    </div>
+<div class="stat">
+GIFTS:
+<span id="gifts">0</span>
+</div>
 
-    <div id="mission">
-        <h2>Mission</h2>
-        <p id="missionText">
-            Collect 5 missing presents.
-        </p>
-    </div>
+<div class="stat">
+LEVEL:
+<span id="level">1</span>
+</div>
 
 </div>
 
-<script type="module" src="./js/main.js"></script>
+<!-- Mission -->
+
+<div id="missionBox">
+
+<div id="missionText">
+Recover 5 Lost Presents
+</div>
+
+</div>
+
+<!-- Minimap -->
+
+<canvas
+id="minimap"
+width="180"
+height="180">
+</canvas>
+
+<!-- Controls -->
+
+<div id="controls">
+
+WASD - Move<br>
+SHIFT - Sprint<br>
+F - Vehicle<br>
+E - Talk<br>
+Q - Snowball
+
+</div>
+
+<!-- Dialogue -->
+
+<div id="dialogue">
+
+<h2 id="npcName">
+Santa
+</h2>
+
+<p id="dialogueText">
+Welcome to MerryTown!
+</p>
+
+</div>
+
+<script type="module">
+
+import * as THREE from "three";
+
+let cheer = 0;
+let giftsCollected = 0;
+let level = 1;
+
+let currentMission =
+"Recover 5 Lost Presents";
+
+let keys = {};
+
+let dialogueOpen = false;
+
+window.addEventListener(
+"keydown",
+(e)=>{
+keys[e.key.toLowerCase()]=true;
+}
+);
+
+window.addEventListener(
+"keyup",
+(e)=>{
+keys[e.key.toLowerCase()]=false;
+}
+);
+
+const scene =
+new THREE.Scene();
+
+scene.background =
+new THREE.Color(
+0xcce7ff
+);
+
+const camera =
+new THREE.PerspectiveCamera(
+75,
+window.innerWidth /
+window.innerHeight,
+0.1,
+2000
+);
+
+const renderer =
+new THREE.WebGLRenderer({
+antialias:true
+});
+
+renderer.setSize(
+window.innerWidth,
+window.innerHeight
+);
+
+renderer.shadowMap.enabled =
+true;
+
+document.body.appendChild(
+renderer.domElement
+);
+
+const ambient =
+new THREE.AmbientLight(
+0xffffff,
+1.4
+);
+
+scene.add(
+ambient
+);
+
+const sun =
+new THREE.DirectionalLight(
+0xffffff,
+2
+);
+
+sun.position.set(
+50,
+100,
+50
+);
+
+scene.add(
+sun
+);
+
+const player =
+new THREE.Mesh(
+new THREE.BoxGeometry(
+2,
+3,
+2
+),
+new THREE.MeshStandardMaterial({
+color:0xcc2222
+})
+);
+
+player.position.y = 1.5;
+
+scene.add(
+player
+);
+
+camera.position.set(
+0,
+8,
+12
+);
+
+console.log(
+"PART 1 LOADED"
+);
+
+/* PART 2 CONTINUES HERE */
+
+</script>
 
 </body>
 </html>
