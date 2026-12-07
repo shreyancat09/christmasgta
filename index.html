@@ -25,21 +25,26 @@
     width: 100%;
     height: 100%;
     display: block;
+    z-index: 1;
   }
 
   #startScreen {
     position: fixed;
     inset: 0;
-    z-index: 30;
-    background: rgba(16, 23, 33, 0.92);
+    z-index: 50;
+    background: #111822;
     display: flex;
     flex-direction: column;
     justify-content: center;
     padding: 40px 56px;
   }
 
+  #startScreen.off {
+    display: none;
+  }
+
   #startScreen h1 {
-    font-size: 42px;
+    font-size: 40px;
     letter-spacing: 2px;
     text-transform: uppercase;
     margin-bottom: 8px;
@@ -64,6 +69,7 @@
     color: #fff;
     border: 1px solid #e06a62;
     cursor: pointer;
+    pointer-events: auto;
   }
 
   #playBtn:hover {
@@ -201,11 +207,11 @@
     bottom: 82px;
     transform: translateX(-50%);
     width: min(540px, calc(100vw - 40px));
-    background: rgba(14, 20, 29, 0.94);
+    background: rgba(14, 20, 29, 0.95);
     border: 1px solid #8c9bae;
     padding: 12px 14px;
     pointer-events: auto;
-    z-index: 20;
+    z-index: 25;
     display: none;
   }
 
@@ -255,7 +261,7 @@
 
 <div id="startScreen">
   <h1>GTA: Christmas Edition</h1>
-  <p>WELCOME TO MY GTA WORLD (DON'T CRITICIZE). Drive the sleigh, van, or snowmobile, talk to town characters for missions, launch snowballs and presents, and find the Blizzard Beacon...HEHEHEHEHHE.</p>
+  <p>1000x1000 snowy open world. Hop in the sleigh, van, or snowmobile, link up with town folks for missions, toss snowballs and presents, and find the Blizzard Beacon.</p>
   <button id="playBtn" type="button">Play</button>
 </div>
 
@@ -275,7 +281,7 @@
 
   <div id="missionBox">
     <div id="missionName">FREE ROAM</div>
-    <div id="missionDesc">Press E near someone to talk or explore the map..or do anything u want,idc.</div>
+    <div id="missionDesc">Walk up to someone and hit E to chat, or just cruise around.</div>
     <div id="missionCount"></div>
   </div>
 
@@ -296,18 +302,8 @@
   </div>
 </div>
 
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"
-  }
-}
-</script>
-
-<script type="module">
-import * as THREE from 'three';
-
-// Simple audio setup
+<script src="https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.min.js"></script>
+<script>
 let audioCtx = null;
 function beep(freq = 440, dur = 0.12, type = 'sine', vol = 0.05) {
   try {
@@ -366,7 +362,7 @@ const areas = [
   { name: 'PINE FOREST', x: -240, z: 230 },
   { name: 'SECRET CAVE', x: -370, z: -360 },
   { name: 'SNOWMOBILE AREA', x: 265, z: 250 },
-  { name: "SANTA'S WORKSHOP.hehe", x: 10, z: -260 }
+  { name: "SANTA'S WORKSHOP", x: 10, z: -260 }
 ];
 
 function getArea(x, z) {
@@ -403,8 +399,10 @@ const groundMesh = new THREE.Mesh(gGeo, new THREE.MeshStandardMaterial({ color: 
 groundMesh.receiveShadow = true;
 scene.add(groundMesh);
 
+const lakeGeo = new THREE.CircleGeometry(70, 36);
+lakeGeo.rotateX(-Math.PI / 2);
 const lake = new THREE.Mesh(
-  new THREE.CircleGeometry(70, 36).rotateX(-Math.PI / 2),
+  lakeGeo,
   new THREE.MeshStandardMaterial({ color: 0x6ca2c7, roughness: 0.2 })
 );
 lake.position.set(0, 0.05, 185);
@@ -458,8 +456,10 @@ function makeHouse(x, z, w, d, h, wallHex, roofHex) {
   wall.receiveShadow = true;
   g.add(wall);
 
+  const roofGeo = new THREE.ConeGeometry(Math.hypot(w, d) * 0.53, 2.8, 4);
+  roofGeo.rotateY(Math.PI / 4);
   const roof = new THREE.Mesh(
-    new THREE.ConeGeometry(Math.hypot(w, d) * 0.53, 2.8, 4).rotateY(Math.PI / 4),
+    roofGeo,
     new THREE.MeshStandardMaterial({ color: roofHex, roughness: 0.85 })
   );
   roof.position.y = h + 1.4;
@@ -729,8 +729,10 @@ function makeVehicle(name, kind, x, z, yaw = 0) {
     cab.castShadow = true;
     root.add(cargo, cab);
     const wMat = new THREE.MeshStandardMaterial({ color: 0x191d24 });
+    const wGeo = new THREE.CylinderGeometry(0.55, 0.55, 0.32, 12);
+    wGeo.rotateZ(Math.PI / 2);
     [[-1.1, 0.55, 1.7], [1.1, 0.55, 1.7], [-1.1, 0.55, -1.3], [1.1, 0.55, -1.3]].forEach(([wx, wy, wz]) => {
-      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.32, 12).rotateZ(Math.PI / 2), wMat);
+      const w = new THREE.Mesh(wGeo, wMat);
       w.position.set(wx, wy, wz);
       w.castShadow = true;
       root.add(w);
@@ -754,7 +756,7 @@ function makeVehicle(name, kind, x, z, yaw = 0) {
   return v;
 }
 
-const sleigh = makeVehicle("SANTA'S SLEEIIGH", 'sleigh', 16, -242, Math.PI);
+const sleigh = makeVehicle("SANTA'S SLEIGH", 'sleigh', 16, -242, Math.PI);
 const giftVan = makeVehicle('GIFT VAN', 'van', -18, 12, 0.4);
 const snowmobile = makeVehicle('SNOWMOBILE', 'snowmobile', 245, 232, -0.6);
 
@@ -779,8 +781,8 @@ const state = {
 const missions = {
   recover_gifts: {
     kind: 'MAIN',
-    title: 'RECOVER THE DAMN LOST GIFTS',
-    desc: 'Collect 5 scattered gift boxes around the map..BECAUSE SANTA LOST IT...',
+    title: 'RECOVER LOST GIFTS',
+    desc: 'Grab 5 lost gift boxes around town before folks start complaining.',
     cheer: 120,
     gifts: 4,
     goal: 5,
@@ -789,7 +791,7 @@ const missions = {
   find_reindeer: {
     kind: 'MAIN',
     title: 'FIND MISSING REINDEER',
-    desc: 'Find 3 stray reindeer near Reindeer Ranch and Pine Forest...IT FKING RAN AWAY',
+    desc: 'Track down 3 stray reindeer vibing near the ranch and pine woods.',
     cheer: 140,
     gifts: 4,
     goal: 3,
@@ -798,7 +800,7 @@ const missions = {
   festival_prep: {
     kind: 'MAIN',
     title: 'FESTIVAL PREPARATION',
-    desc: 'Complete 3 deliveries at the glowing drop zones..THAT IS ALL.',
+    desc: 'Hit 3 drop zones so the plaza actually looks ready.',
     cheer: 150,
     gifts: 4,
     goal: 3,
@@ -807,7 +809,7 @@ const missions = {
   supply_run: {
     kind: 'MAIN',
     title: "SANTA'S SUPPLY RUN",
-    desc: "Head north toward Santa's Workshop and complete 3 supply drops.......",
+    desc: 'Cruise up north toward the workshop and knock out 3 supply drops.',
     cheer: 170,
     gifts: 5,
     goal: 3,
@@ -816,7 +818,7 @@ const missions = {
   christmas_finale: {
     kind: 'MAIN',
     title: 'CHRISTMAS FINALE',
-    desc: 'Hit 4 targets with snowballs [1] or present cannon [2] using G or Click...NOW THAT'S FUN IG',
+    desc: 'Land 4 hits with snowballs [1] or present cannon [2] using G or click.',
     cheer: 220,
     gifts: 6,
     goal: 4,
@@ -825,7 +827,7 @@ const missions = {
   target_practice: {
     kind: 'SIDE',
     title: 'SNOWBALL TARGET PRACTICE',
-    desc: 'Hit 3 targets using your launcher.',
+    desc: 'Hit 3 targets and keep your aim sharp.',
     cheer: 85,
     gifts: 2,
     goal: 3,
@@ -834,7 +836,7 @@ const missions = {
   cookie_deliveries: {
     kind: 'SIDE',
     title: 'COOKIE DELIVERIES',
-    desc: 'Finish 2 cookie drop-offs at marked rings..BE QUICKKK.',
+    desc: 'Drop off cookies at 2 marked rings.',
     cheer: 90,
     gifts: 2,
     goal: 2,
@@ -843,7 +845,7 @@ const missions = {
   lost_candy_canes: {
     kind: 'SIDE',
     title: 'LOST CANDY CANES',
-    desc: 'Pick up 4 candy canes.SANTA AGAIN LOST IT',
+    desc: 'Scoop up 4 candy canes lying around.',
     cheer: 80,
     gifts: 2,
     goal: 4,
@@ -852,7 +854,7 @@ const missions = {
   market_deliveries: {
     kind: 'SIDE',
     title: 'MARKET DELIVERIES',
-    desc: 'Complete 2 market deliveries....',
+    desc: 'Finish 2 market runs without slacking.',
     cheer: 95,
     gifts: 3,
     goal: 2,
@@ -867,7 +869,7 @@ function setMission(key) {
   state.canes = 0;
   state.reindeer = 0;
   beep(587, 0.14, 'triangle', 0.06);
-  showNote('MISSION STARTED: ' + missions[key].title);
+  showNote('MISSION ON: ' + missions[key].title);
   refreshHud();
 }
 
@@ -875,7 +877,7 @@ function checkMission() {
   if (!state.mission) return;
   const m = missions[state.mission];
   let cur = 0;
-  if (m.goal === state.gifts && state.mission === 'recover_gifts') cur = Math.min(m.goal, state.gifts);
+  if (state.mission === 'recover_gifts') cur = Math.min(m.goal, state.gifts);
   else if (state.mission === 'find_reindeer') cur = state.reindeer;
   else if (state.mission === 'lost_candy_canes') cur = state.canes;
   else if (state.mission === 'christmas_finale' || state.mission === 'target_practice') cur = state.hits;
@@ -887,7 +889,7 @@ function checkMission() {
     state.gifts += m.gifts;
     state.level = 1 + Math.floor(state.cheer / 250);
     beep(784, 0.25, 'triangle', 0.07);
-    showNote('MISSION PASSED  +' + m.cheer + ' CHEER');
+    showNote('W MISSION CLEARED +' + m.cheer + ' CHEER');
     state.mission = null;
     refreshHud();
   }
@@ -903,7 +905,7 @@ function addNpc(name, x, z, opts, tree) {
 
 addNpc('SANTA', 4, -240, { coat: 0x9e2720, pants: 0x8a211b, hat: 0x9e2720, beard: true, sc: 1.1 }, {
   start: {
-    text: 'Evening. The workshop is busy tonight,yk. Need help with anything?',
+    text: 'Yo, glad you pulled up. Workshop is lowkey chaos right now, what do you need?',
     opts: [
       { label: '1. Any missions?', next: 'missions' },
       { label: '2. Tell me about town', next: 'town' },
@@ -912,27 +914,27 @@ addNpc('SANTA', 4, -240, { coat: 0x9e2720, pants: 0x8a211b, hat: 0x9e2720, beard
     ]
   },
   missions: {
-    text: 'Pick a mission to get started.',
+    text: 'Bet. Pick whatever fits the vibe:',
     opts: [
-      { label: '1. Recover Lost Gifts because SANTA DAMN LOST IT', go: () => setMission('recover_gifts'), next: null },
+      { label: '1. Recover Lost Gifts', go: () => setMission('recover_gifts'), next: null },
       { label: "2. Santa's Supply Run", go: () => setMission('supply_run'), next: null },
       { label: '3. Christmas Finale', go: () => setMission('christmas_finale'), next: null },
       { label: '4. Back', next: 'start' }
     ]
   },
   town: {
-    text: 'Roads link Town Center, the Market, Festival Plaza, Frozen Lake, the Ranch, and my Workshop up north.',
+    text: 'Roads connect Town Center, the Market, Festival Plaza, Frozen Lake, the Ranch, and my Workshop up north.',
     opts: [{ label: '1. Back', next: 'start' }]
   },
   beacon: {
-    text: 'There is a frost crystal pedestal at the Secret Cave past Ice Mountain. It brings heavy snow...hehehhe.',
+    text: 'There is a frost crystal pedestal at the Secret Cave past Ice Mountain. Flipping it brings heavy snow.',
     opts: [{ label: '1. Back', next: 'start' }]
   }
 });
 
 addNpc('ELF BOB', 156, 16, { coat: 0x2c6b45, pants: 0x24332a, hat: 0x2c6b45, sc: 0.9 }, {
   start: {
-    text: 'Festival Plaza is almost ready. Wanna run a festival task or target practice?',
+    text: 'Ayy, plaza setup is moving slow. Down to run a quick task or test your aim?',
     opts: [
       { label: '1. Any missions?', next: 'missions' },
       { label: '2. Tell me about town', next: 'town' },
@@ -941,7 +943,7 @@ addNpc('ELF BOB', 156, 16, { coat: 0x2c6b45, pants: 0x24332a, hat: 0x2c6b45, sc:
     ]
   },
   missions: {
-    text: 'Here is what I have at the plaza:',
+    text: 'Here is what is open at the plaza:',
     opts: [
       { label: '1. Festival Preparation', go: () => setMission('festival_prep'), next: null },
       { label: '2. Snowball Target Practice', go: () => setMission('target_practice'), next: null },
@@ -949,18 +951,18 @@ addNpc('ELF BOB', 156, 16, { coat: 0x2c6b45, pants: 0x24332a, hat: 0x2c6b45, sc:
     ]
   },
   town: {
-    text: 'Snowmobile Area is southeast of here, and Frozen Lake is to the southwest.',
+    text: 'Snowmobile Area is southeast from here, and Frozen Lake is over southwest.',
     opts: [{ label: '1. Back', next: 'start' }]
   },
   beacon: {
-    text: 'Coldest spot on the map is up near the Secret Cave...gotcha???',
+    text: 'Deep winter weather is out by the Secret Cave if you want to check it.',
     opts: [{ label: '1. Back', next: 'start' }]
   }
 });
 
 addNpc('SNOWMAN LARRY', -12, 116, { snowman: true }, {
   start: {
-    text: 'Chilly night by the lake. Did you see any dropped candy canes?..SANTA LOST IT,AGAIN',
+    text: 'Chill night by the lake, literally. Seen any candy canes dropped around?',
     opts: [
       { label: '1. Any missions?', next: 'missions' },
       { label: '2. Tell me about town', next: 'town' },
@@ -969,25 +971,25 @@ addNpc('SNOWMAN LARRY', -12, 116, { snowman: true }, {
     ]
   },
   missions: {
-    text: 'I can use help gathering candy canes.',
+    text: 'Help me round up those lost candy canes:',
     opts: [
       { label: '1. Lost Candy Canes', go: () => setMission('lost_candy_canes'), next: null },
       { label: '2. Back', next: 'start' }
     ]
   },
   town: {
-    text: 'Follow the road north to hit Town Center.',
+    text: 'Just take the road straight north to get back to Town Center.',
     opts: [{ label: '1. Back', next: 'start' }]
   },
   beacon: {
-    text: 'Far northwest past Ice Mountain.',
+    text: 'Northwest past Ice Mountain, no cap it gets snowy up there.',
     opts: [{ label: '1. Back', next: 'start' }]
   }
 });
 
 addNpc('REINDEER KEEPER', 235, -158, { coat: 0x5c4330, pants: 0x26221f, hat: 0x5c4330 }, {
   start: {
-    text: 'A few reindeer wandered off toward the snowy fields and pine trees.',
+    text: 'Some of the reindeer dipped out toward the snowy fields again.',
     opts: [
       { label: '1. Any missions?', next: 'missions' },
       { label: '2. Tell me about town', next: 'town' },
@@ -996,25 +998,25 @@ addNpc('REINDEER KEEPER', 235, -158, { coat: 0x5c4330, pants: 0x26221f, hat: 0x5
     ]
   },
   missions: {
-    text: 'Help track them down:',
+    text: 'Need a hand spotting them:',
     opts: [
       { label: '1. Find Missing Reindeer', go: () => setMission('find_reindeer'), next: null },
       { label: '2. Back', next: 'start' }
     ]
   },
   town: {
-    text: 'This is Reindeer Ranch in the northeast.',
+    text: 'You are at Reindeer Ranch in the northeast corner.',
     opts: [{ label: '1. Back', next: 'start' }]
   },
   beacon: {
-    text: 'Rumored to sit inside the Secret Cave.',
+    text: 'Word is there is a glowing crystal inside the Secret Cave.',
     opts: [{ label: '1. Back', next: 'start' }]
   }
 });
 
 addNpc('MARKET VENDOR', -156, 24, { coat: 0x39526e, pants: 0x202730, hat: 0x8f2822 }, {
   start: {
-    text: 'Welcome to the Christmas Market. Need a delivery job???!',
+    text: 'Sup, market stalls are open. Looking for a quick delivery run?',
     opts: [
       { label: '1. Any missions?', next: 'missions' },
       { label: '2. Tell me about town', next: 'town' },
@@ -1023,7 +1025,7 @@ addNpc('MARKET VENDOR', -156, 24, { coat: 0x39526e, pants: 0x202730, hat: 0x8f28
     ]
   },
   missions: {
-    text: 'Pick a delivery run:',
+    text: 'Pick a route:',
     opts: [
       { label: '1. Cookie Deliveries', go: () => setMission('cookie_deliveries'), next: null },
       { label: '2. Market Deliveries', go: () => setMission('market_deliveries'), next: null },
@@ -1031,11 +1033,11 @@ addNpc('MARKET VENDOR', -156, 24, { coat: 0x39526e, pants: 0x202730, hat: 0x8f28
     ]
   },
   town: {
-    text: 'Christmas Market is on the west side.',
+    text: 'Christmas Market is on the west side of town.',
     opts: [{ label: '1. Back', next: 'start' }]
   },
   beacon: {
-    text: 'Check the northwest corner of the map.',
+    text: 'Way out northwest past the mountain.',
     opts: [{ label: '1. Back', next: 'start' }]
   }
 });
@@ -1085,8 +1087,10 @@ addDeer(-215, 205);
 
 const drops = [];
 for (const [dx, dz] of [[165, 35], [-165, 42], [0, -225], [255, 240]]) {
+  const rGeo = new THREE.RingGeometry(2.0, 2.6, 20);
+  rGeo.rotateX(-Math.PI / 2);
   const r = new THREE.Mesh(
-    new THREE.RingGeometry(2.0, 2.6, 20).rotateX(-Math.PI / 2),
+    rGeo,
     new THREE.MeshBasicMaterial({ color: 0xf0b354, side: THREE.DoubleSide })
   );
   r.position.set(dx, groundY(dx, dz) + 0.22, dz);
@@ -1099,8 +1103,10 @@ for (const [tx, tz] of [[172, 20], [150, 38], [-150, 18], [10, -210]]) {
   const ty = groundY(tx, tz);
   const post = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 2.0, 6), poleMat);
   post.position.set(tx, ty + 1.0, tz);
+  const dGeo = new THREE.CylinderGeometry(0.9, 0.9, 0.16, 14);
+  dGeo.rotateX(Math.PI / 2);
   const disc = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.9, 0.9, 0.16, 14).rotateX(Math.PI / 2),
+    dGeo,
     new THREE.MeshStandardMaterial({ color: 0xb83229 })
   );
   disc.position.set(tx, ty + 2.0, tz + 0.1);
@@ -1227,7 +1233,7 @@ function toggleCar() {
     player.root.position.set(ex, groundY(ex, ez), ez);
     state.car = null;
     beep(240, 0.1, 'triangle', 0.04);
-    showNote('EXITED ' + v.name);
+    showNote('HOPPED OUT OF ' + v.name);
     refreshHud();
     return;
   }
@@ -1235,7 +1241,7 @@ function toggleCar() {
   if (v) {
     state.car = v;
     beep(320, 0.1, 'triangle', 0.04);
-    showNote('ENTERED ' + v.name);
+    showNote('HOPPED IN ' + v.name);
     refreshHud();
   }
 }
@@ -1247,7 +1253,7 @@ function doInteract() {
     state.beacon = !state.beacon;
     document.getElementById('beaconStatus').style.display = state.beacon ? 'block' : 'none';
     beep(state.beacon ? 520 : 280, 0.25, 'sine', 0.06);
-    showNote(state.beacon ? 'BLIZZARD BEACON ACTIVATED' : 'BLIZZARD BEACON OFF');
+    showNote(state.beacon ? 'BLIZZARD BEACON TURNED ON' : 'BLIZZARD BEACON TURNED OFF');
     return;
   }
   const n = nearestNpc();
@@ -1305,7 +1311,7 @@ function refreshHud() {
 
   const m = state.mission ? missions[state.mission] : null;
   document.getElementById('missionName').textContent = m ? m.kind + ': ' + m.title : 'FREE ROAM';
-  document.getElementById('missionDesc').textContent = m ? m.desc : 'Press E near someone to talk or explore the map.';
+  document.getElementById('missionDesc').textContent = m ? m.desc : 'Walk up to someone and hit E to chat, or just cruise around.';
   document.getElementById('missionCount').textContent = m ? m.prog() : (state.doneMissions.size ? 'DONE: ' + state.doneMissions.size : '');
 }
 
@@ -1379,13 +1385,15 @@ function drawRadar(px, pz, yaw) {
   document.getElementById('areaLabel').textContent = getArea(px, pz);
 }
 
-document.getElementById('playBtn').onclick = () => {
+function startGameNow() {
   startJingle();
   state.playing = true;
-  document.getElementById('startScreen').style.display = 'none';
+  document.getElementById('startScreen').classList.add('off');
   document.getElementById('hud').classList.add('on');
   refreshHud();
-};
+}
+
+document.getElementById('playBtn').addEventListener('click', startGameNow);
 
 const clock = new THREE.Clock();
 
@@ -1531,7 +1539,6 @@ function loop() {
       refreshHud();
     }
   }
-
 
   for (let i = shots.length - 1; i >= 0; i--) {
     const sh = shots[i];
